@@ -1,0 +1,88 @@
+\section{Synthetic experiments}
+\label{sec:synthetic}\label{sec:setup}\label{sec:phenomenon}\label{sec:design}
+
+\paragraph{Data.}
+Training data live in a signal subspace of dimension $\dint=5$ embedded in a latent space of dimension $\dlat$. In the signal coordinates we sample a Gaussian mixture model (GMM) with $k=10$ centers of norm $3$ and unit variance around each center ($\sigsig=1$); the remaining $\dlat-\dint$ coordinates receive independent null noise with $\signoise=0.5$; the full vector is then rotated by a random orthogonal matrix $Q$ so that no coordinate is privileged. The training set has $\nsamp=500$ points. We sweep $\dlat\in\{5,8,10,12,15,20,25,30,35,40\}$ with everything else fixed; because the signal dimension is known, the excess is exact, $\dlat=5$ has no excess directions, and the population score is known exactly at every $\dlat$.
+
+\paragraph{Models.}
+We train a standard score-based diffusion model: a fixed-width MLP (three hidden layers of width $256$, GELU activations, sinusoidal time features, Adam) minimizing the denoising score-matching loss over $t\in[0.01,3]$, with 500 reverse Euler--Maruyama sampling steps; the variance-preserving forward process, loss, and all hyperparameters are in \cref{app:protocol}.
+
+\paragraph{Measuring memorization.}
+A generated sample $\hat x$ is counted as memorized when
+\begin{equation*}
+  \frac{\|\hat x-\mathrm{NN}_1\|}{\|\hat x-\mathrm{NN}_2\|}<\frac{1}{3},
+\end{equation*}
+where $\mathrm{NN}_1$ and $\mathrm{NN}_2$ are its nearest and second-nearest \emph{training} points, following \citet{bonnaire2025}. We report the memorized fraction of generated samples, in latent space for synthetic data and in pixel space after decoding for images, as a mean over seeds. We also compute the ratio after projecting generated and training points onto the true $\dint=5$ signal subspace; this signal-projected variant keeps its sensitivity to signal copies approximately constant across the sweep (\cref{tab:projection-main}).
+
+\paragraph{Results.}
+\Cref{fig:phenomenon-main}(a) shows the final memorized fraction after 5M steps as the latent dimension is swept from $\dlat=5$, equal to the intrinsic dimension, to $\dlat=40$ at a fixed hidden width of $256$, five seeds per width. Once $\dlat$ exceeds $\dint$ the fraction falls monotonically: $30.0$, $21.7$, $17.1$, $12.7$, $8.0$, $3.7$, $1.6$, $0.8$, $0.3$ and $0.1\%$ at $\dlat=5,8,10,12,15,20,25,30,35,40$. The added coordinates carry only isotropic noise, so the signal the network has to learn is the same at every width; what changes is how quickly it fits its training set. Holding the width fixed matters: scaling the hidden width with $\dlat$ turns the sweep into a capacity sweep and no longer isolates the latent dimension. A separate width-scaled control is reported in \cref{fig:app-synthetic-mlp-scaled}. The full memorization trajectories, which rise later and lower as $\dlat$ grows, are in \cref{fig:app-synthetic-mlp-mem}.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{subfigure}{0.46\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/synthetic_mlp_final_mem_ratio.pdf}
+    \caption{Final memorized fraction.}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.52\linewidth}
+    \centering
+    \includegraphics[width=\linewidth]{figures/synthetic_mlp_score_error_per_dim.pdf}
+    \caption{Population score error per coordinate.}
+  \end{subfigure}
+  \caption{Synthetic memorization and score error for a fixed-width MLP, $\dint=5$, five seeds, 5M steps. (a) Final memorized fraction falls from $30\%$ at $\dlat=5$ to $0.1\%$ at $\dlat=40$. (b) Population score error at $t=0.1$ per coordinate, recovered from held-out denoising losses using the analytic GMM score. Every width reaches its minimum by 50k steps and then rises as the network fits its training set; the rise starts later at larger $\dlat$, and by 5M steps all widths have reached a similar level. The eventual score error is comparable across these widths.}
+  \label{fig:phenomenon-main}\label{fig:synthetic-mlp-main}
+\end{figure}
+
+We also evaluate how the learned score departs from the population score. \Cref{fig:phenomenon-main}(b) reports the per-coordinate error at $t=0.1$, recovered from saved held-out denoising losses using the corrected analytic GMM score; the plotted values are estimates rather than direct checkpoint evaluations (\cref{app:synthetic-mlp-clean}). Every width reaches its minimum by the first evaluation at 50k steps and then rises as the network fits its training set. The rise starts later at larger $\dlat$: the error crosses $2.0$ per coordinate at $0.35$M steps for $\dlat=5$ and at $1.05$M for $\dlat=40$, the same ordering as the memorization onset in panel (a). At 5M steps the error is $2.59$ per coordinate at $\dlat=5$ and $2.26$--$2.35$ for $\dlat=8$--$40$: final errors are comparable while the timing differs. Extending the same fixed-width sweep to $\dlat=240$ makes the delay monotone over the full range, and it exceeds $25\times$ across the sweep (\cref{fig:app-synthetic-mlp-score}).
+
+A nearest-neighbour ratio test can lose sensitivity as the dimension grows, so the decline in panel (a) could in principle reflect the test rather than the model. \Cref{tab:projection-main} rules this out. A sampler that reproduced a training point's signal coordinates while redrawing its null coordinates would be invisible to the full-space test for $\dlat\ge10$: such signal copies are detected at $57\%$ at $\dlat=5$ but at $0.8\%$ and $0.0\%$ beyond. Repeating the test after projecting generated and training points onto the true $\dint$-dimensional signal subspace, where signal copies are detected at every width, gives $29.9\%$, $16.8\%$, $5.8\%$ and $1.2\%$ for the model samples at $\dlat=5,10,20,40$, against a $0.4\%$ chance level from fresh population draws. The decline remains $25\times$ in the signal subspace. The full-space test reports a larger reduction, particularly at $\dlat=40$, where it detects $0.1\%$ of model samples compared with $1.2\%$ after projection. The full table, including the exact-copy control, is \cref{tab:e2-projection}.
+
+\begin{table}[htbp]
+  \centering\small
+  \caption{Dimension-controlled memorization test (5M steps, five seeds, 5000 samples each). The ratio test of \cref{app:protocol} is applied in the full latent space and after projecting generated and training points onto the $\dint=5$ signal coordinates. Signal copies reproduce a training point's signal coordinates and redraw its null coordinates. $\alpha$ is the alignment of the learned score with the empirical score of the training set (signal coordinates, $t=0.1$). Full version: \cref{tab:e2-projection}.}
+  \label{tab:projection-main}
+  \begin{tabular}{lcccc}
+    \toprule
+     & $\dlat=5$ & $10$ & $20$ & $40$\\
+    \midrule
+    model samples, full-space test & $29.9\%$ & $16.9\%$ & $3.6\%$ & $0.1\%$\\
+    model samples, signal-projected test & $29.9\%$ & $16.8\%$ & $5.8\%$ & $1.2\%$\\
+    fresh draws, signal-projected test & $0.4\%$ & $0.4\%$ & $0.4\%$ & $0.4\%$\\
+    signal copies, full-space test & $57\%$ & $0.8\%$ & $0.0\%$ & $0.0\%$\\
+    signal copies, signal-projected test & $57\%$ & $57\%$ & $58\%$ & $58\%$\\
+    \midrule
+    $\alpha$ at 5M steps & $0.75$ & $0.54$ & $0.39$ & $0.31$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+Empirical-score alignment provides a threshold-free second readout. Let $s^\star$ be the population score, $s_{\rm emp}$ the exact score of the empirical distribution of the $n$ training points, and $s_\theta$ the learned score, all in the signal coordinates at $t=0.1$. The alignment coefficient
+\begin{equation}
+  \alpha=\frac{\langle s_\theta-s^\star,\,s_{\rm emp}-s^\star\rangle}{\|s_{\rm emp}-s^\star\|^2}
+\end{equation}
+is $0$ for the population score and $1$ for an exact fit of the training set. It reaches $0.75$, $0.54$, $0.39$ and $0.31$ at 5M steps for $\dlat=5,10,20,40$, and it passes $0.3$ more than $30\times$ later at $\dlat=40$ than at $\dlat=5$. This is consistent with comparable final score errors in \cref{fig:phenomenon-main}(b) while memorization differs $25\times$: the per-coordinate gap $\|s_{\rm emp}-s^\star\|^2$ grows $3.6\times$ from $\dlat=5$ to $40$, so a smaller $\alpha$ can still incur substantial population error. The projected sample test and empirical-score alignment both support a delay in fitting the training set as latent dimension increases.
+
+\paragraph{Reading the training dynamics: a frozen-feature microscope.}
+To see why the delay happens we need the training dynamics, and the random-feature network (RFNN) of \citet{bonnaire2025} makes them exactly readable: freezing the first layer makes gradient flow diagonal in the eigenbasis of the feature-correlation matrix $\Umat$, so each eigenvalue is the learning rate of one direction. The RFNN is
+\begin{equation}
+  s_A(x_t)=\tfrac{1}{\sqrt{\pwidth}}\,A\,\tanh\!\bigl(\tfrac{1}{\sqrt{\dlat}}\,Wx_t\bigr),
+  \label{eq:rfnn}
+\end{equation}
+with $W\in\R^{\pwidth\times\dlat}$ drawn i.i.d.\ from $\mathcal N(0,1)$ and frozen, and a readout $A\in\R^{\dlat\times\pwidth}$ trained by score matching at a single time $t=0.01$. With $\phi(x_t)=\pwidth^{-1/2}\tanh(\dlat^{-1/2}Wx_t)$, the empirical feature correlation matrix is
+\begin{equation}
+  \Umat=\tfrac{1}{\nsamp}\sum_{\mu=1}^{\nsamp}\E_\xi\bigl[\phi(x_t^\mu)\phi(x_t^\mu)^\top\bigr],
+  \label{eq:U}
+\end{equation}
+where $x_t^\mu$ is the diffused training point $\mu$ and $\xi$ the diffusion noise. Full-batch gradient flow on $A$ is linear, and in the eigenbasis of $\Umat$ each mode decays independently,
+\begin{equation}
+  a_i(T)-a_i^\star=\bigl(a_i(0)-a_i^\star\bigr)\,e^{-\lambda_i T},
+  \label{eq:rfnn-gradflow}
+\end{equation}
+We estimate $\Umat$ by averaging $K$ noise draws, denoted $\Umat^{(K)}$; only $K=1$ guarantees rank at most $\nsamp$ (\cref{app:operator-crosswalk}). Thus eigenvalue $\lambda_i$ is the learning rate of feature direction $i$ and all modes are absorbed in parallel: no mode waits for another. Empirically, partitioning the sorted spectrum of $\Umat^{(K)}$ at indices $\dint,\dlat,\nsamp$ gives four index groups: $\dint$ signal modes, $\dlat-\dint$ noise-dimension modes, $\nsamp-\dlat$ sample modes, and $\pwidth-\nsamp$ tail modes. \Cref{fig:spectra-main} shows representative measured spectra: the signal group is separated, and the top edge of the sample group changes with $\dlat$. Width and null-energy controls for these spectra are in \cref{app:rfnn-clean}. \Cref{sec:theory} makes this quantitative.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/rfnn_representative_spectra.pdf}
+  \caption{Measured RFNN spectra at three latent dimensions ($D=\dint=5$, $d=\dlat$, $\nsamp=500$, $\pwidth=64\dlat$, $t=0.01$, $\signoise=0.5$, seed 42). Saved eigenvalues are divided by $\pwidth$ to match \eqref{eq:U}. Colors mark sorted index groups, not established eigenvector alignment. All eigenvalues from the $K=50$ noise-draw averages are shown; the tail is positive, and can overlap the sample group.}
+  \label{fig:spectra-main}
+\end{figure}

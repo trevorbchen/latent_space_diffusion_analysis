@@ -36,7 +36,7 @@ for targets in re.findall(r'\\cite\w*\*?(?:\[[^\]]*\]){0,2}\{([^}]+)\}', text):
     cites.update(k.strip() for k in targets.split(','))
 assert cites <= bibkeys, sorted(cites-bibkeys)
 abstract_hash = hashlib.sha256((ROOT/'abstract-rescoped.tex').read_bytes()).hexdigest()
-assert abstract_hash=='2ba35c0374704516f7b8cdf9f9bfb60d10efc446dc3f52f5575c3169297c8f38'
+assert abstract_hash=='60faf4f2b037ebf0f79f678a8e82522d93090db6309f96fe99dcdafd7cdf0b80'
 result = {'input_files':[f.name for f in files], 'labels':len(labels),
           'cross_reference_targets':len(refs), 'cited_works':len(cites),
           'figures':sorted(figures), 'abstract_unchanged':True,

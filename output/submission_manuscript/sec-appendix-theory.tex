@@ -257,3 +257,21 @@ CIFAR-10, $160\to260$ & $5\%$ hitting-time ratio &1.54&$2.52/1.04=2.42$\\
 The rescaling gives the observed direction but a smaller magnitude. On CelebA it accounts for about $0.55$--$0.82$ of the log-slowdown across the reported thresholds and $\log(0.559/0.608)/\log(0.448/0.608)=0.28$ of the final-fraction log-decline. On CIFAR-10 the $5\%$ values give $\log(1.54)/\log(2.52/1.04)=0.49$, and the final-fraction comparison gives $\log(0.472/0.600)/\log(0.125/0.600)=0.15$. These are descriptive ratios, not estimates of a causal share explained. The remaining differences lie outside this surrogate.
 
 All these calculations use an isotropic $\tanh$ layer with unit pre-activation gain. The deployed GELU MLP uses learned features, time embeddings and momentum across diffusion times. Even its initialization has a different operating point: with fan-in $d+64$, the expected first-layer variance is approximately $(e^{-2t}\|z\|^2+d\Delta_t+32)/(3(d+64))$, nearly flat across the reported widths. A change in gain alters both the variance and the correlation between noisy views; equal $q$ alone is not sufficient to preserve the coherent kernel. Neither an individual-training-point eigenvector assignment nor a map from spectral absorption to decoded nearest-neighbor events is proved. The trained-network measurements in \cref{sec:real} therefore remain necessary: the surrogate supports one mechanism in frozen features, while the empirical delay is the main evidence in learned representations.
+
+% Moved from the main text (was Table 3)
+\begin{table}[htbp]
+  \centering\small
+  \caption{Signal-edge calibration for the sweep in \cref{fig:spectra-main}. Edge values are in saved-code units, $\pwidth$ times the eigenvalues of \eqref{eq:U}; $R$ is unit invariant. The conditional prediction uses realized signal geometry. Additional widths and coefficients are in \cref{tab:fourbulk-numbers}.}
+  \label{tab:spectral-calibration-main}
+  \begin{tabular}{rcccc}
+    \toprule
+    $\dlat$ & $q$ & signal minimum, measured & conditional prediction & measured $R$\\
+    \midrule
+    10  & 1.52 & 31.9 & 31.5 & 34\\
+    40  & 0.58 & 53.6 & 55.9 & 143\\
+    100 & 0.39 & 67.5 & 67.8 & 340\\
+    200 & 0.33 & 73.9 & 75.1 & 426\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+

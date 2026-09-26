@@ -1,51 +1,46 @@
-\section{Image experiments}
-\label{sec:real}\label{sec:real-data}\label{sec:spectral-predictor}
+\section{Real-data experiments}
+\label{sec:real}\label{sec:real-data}\label{sec:image}
 
-For each dataset (CelebA and CIFAR-10 at $32\times32$) and each $\dlat$ we train a convolutional VAE on the full training split, freeze it, and train a depth-five MLP score model (hidden width 1024, sinusoidal time features, so parameter count is roughly constant across widths) on the encoder means of a farthest-first diverse subset of 1k training images, with SGD (learning rate $10^{-3}$, momentum $0.8$), batch size 512, 5M steps and five seeds (\cref{app:methods}). Memorization is the pixel-space nearest-neighbour ratio of 10k decoded samples against the 1k subset, evaluated every 100k steps; FID uses the same reference. A narrow VAE erases sample identity before the score model can copy it: the smallest width whose own reconstructions pass the memorization test on $95\%$ of the subset is $\approx70$ on CelebA and $\approx140$ on CIFAR-10, which defines the post-threshold comparisons below. This is an operational reconstruction threshold, not an estimate of manifold dimension. The decoder changes across widths even above the threshold, so the image experiments do not isolate the addition of independent null coordinates as directly as the synthetic construction does.
+\paragraph{Setup.}
+For each dataset (CelebA and CIFAR-10 at $32\times32$) and each width we train a convolutional VAE whose encoder ends in linear heads, giving a vector latent of dimension $\dlat$ (no spatial grid). We freeze it and train a depth-five MLP score model (hidden width 1024, so parameter count is roughly constant across widths) on the encoder means of a farthest-first diverse subset of 1k training images, with SGD, 5M steps and five seeds (\cref{app:methods}). Memorization is the pixel-space nearest-neighbour ratio of 10k decoded samples against the 1k subset, evaluated every 100k steps; FID uses the same reference. A narrow VAE erases sample identity before the score model can copy it: the smallest width whose own reconstructions pass the memorization test on $95\%$ of the subset is $\approx70$ on CelebA and $\approx140$ on CIFAR-10, an operational reconstruction threshold, not an estimate of manifold dimension, which defines the post-threshold comparisons below. Above it the decoder still changes with width, so these experiments do not isolate the addition of independent null coordinates as directly as the synthetic construction does.
 
-\Cref{tab:real-hitting-main} reports memorization timing above the identity threshold. The mean first evaluation step at which $5\%$ of samples are memorized rises from $0.32$M at $\dlat=80$ to $1.16$M at $\dlat=200$ on CelebA ($3.6\times$), and from $1.04$M at $\dlat=160$ to $1.50$M at $\dlat=240$ on CIFAR-10 ($1.4\times$). The CIFAR-10 trend is not strictly monotone, and its widest latent has substantial seed-to-seed variation: $2.52\pm1.39$M steps at $\dlat=260$. These crossing times are observed only at 100k-step evaluations. The final fraction after 5M steps peaks near the identity threshold ($\dlat=70$--$80$ on CelebA) and falls by roughly half by $\dlat=200$; on CIFAR-10 it stays high through $\dlat=100$--$160$ and then declines. FID improves as the bottleneck is relieved, is best at intermediate widths, and worsens again at the widest latents (CelebA: $38.9$ at $\dlat=140$ to $47$--$50$ at $\dlat=160$--$200$). Lower memorization at large width therefore comes with a loss in this measure of image quality (\cref{fig:real-main}).
+\paragraph{Memorization.}
+Once identity is preserved, memorization rises later in training and to lower final values as $\dlat$ grows (\cref{fig:real-mem-main}). On CelebA the mean first evaluation step at which $5\%$ of samples are memorized rises from $0.32$M at $\dlat=80$ to $1.16$M at $\dlat=200$, a $3.6\times$ slowdown, and the final fraction after 5M steps peaks near the identity threshold ($\dlat=70$--$80$) and falls by roughly half by $\dlat=200$; full hitting times, thresholds and censoring are in \cref{tab:hitting-times-real}. VAE reconstruction checks and the full per-width memorization and quality panels are in \cref{app:vae-clean}. CIFAR-10 shows the same pattern with its later threshold ($\approx140$) and a $1.4\times$ post-threshold slowdown ($1.04$M at $\dlat=160$ to $1.50$M at $\dlat=240$), though not strictly monotone; the full CIFAR-10 memorization and FID panels are in the appendix (\cref{fig:app-real-trajectories}).
 
-\begin{table}[t]
-  \centering\small
-  \caption{First observed $5\%$ memorization time above the VAE identity threshold, in millions of steps (mean $\pm$ standard deviation, five seeds). All listed runs cross by 5M steps. Evaluations are 100k steps apart; zero standard deviation means all seeds first cross at the same saved checkpoint. Full threshold and censoring results are in \cref{tab:hitting-times-real}.}
-  \label{tab:real-hitting-main}
-  \begin{tabular}{rcrc}
-    \toprule
-    \multicolumn{2}{c}{CelebA} & \multicolumn{2}{c}{CIFAR-10}\\
-    $\dlat$ & $5\%$ time & $\dlat$ & $5\%$ time\\
-    \midrule
-    80  & $0.32\pm0.04$ & 160 & $1.04\pm0.05$\\
-    120 & $0.60\pm0.00$ & 180 & $1.02\pm0.04$\\
-    160 & $0.92\pm0.08$ & 200 & $1.18\pm0.13$\\
-    180 & $1.08\pm0.04$ & 240 & $1.50\pm0.07$\\
-    200 & $1.16\pm0.05$ & 260 & $2.52\pm1.39$\\
-    \bottomrule
-  \end{tabular}
-\end{table}
-
-\begin{figure}[t]
+\begin{figure}[htbp]
   \centering
   \begin{subfigure}{0.48\linewidth}
+    \includegraphics[width=\linewidth]{figures/celeba_mem_over_steps_ci.pdf}
+  \end{subfigure}\hfill
+  \begin{subfigure}{0.48\linewidth}
     \includegraphics[width=\linewidth]{figures/celeba_final_mem_vs_d.pdf}
-  \end{subfigure}\hfill
-  \begin{subfigure}{0.48\linewidth}
-    \includegraphics[width=\linewidth]{figures/celeba_final_fid_vs_d.pdf}
   \end{subfigure}
-  \begin{subfigure}{0.48\linewidth}
-    \includegraphics[width=\linewidth]{figures/cifar10_final_mem_vs_d.pdf}
-  \end{subfigure}\hfill
-  \begin{subfigure}{0.48\linewidth}
-    \includegraphics[width=\linewidth]{figures/cifar10_final_fid_vs_d.pdf}
-  \end{subfigure}
-  \caption{Final memorized fraction (left) and FID (right) after 5M steps against latent width, CelebA (top) and CIFAR-10 (bottom); five-seed means with $95\%$ confidence intervals. Below the identity threshold the VAE hides memorization; above it, memorization falls with width while FID first improves and then worsens.}
-  \label{fig:real-main}
+  \caption{CelebA memorization, five seeds with $95\%$ confidence bands. Left: memorized fraction over training by latent width. Right: final fraction after 5M steps against width. Above the identity threshold ($\dlat\approx70$) memorization starts later and ends lower as width grows; below it the VAE erases sample identity. Full timing is in \cref{tab:hitting-times-real}.}
+  \label{fig:real-mem-main}\label{fig:real-main}\label{tab:real-hitting-main}
 \end{figure}
 
-The mechanism of \cref{sec:theory} acts through the operating point $q_d=\mathrm{tr}\,M_t/\dlat$, the pre-activation variance of the isotropic frozen-feature surrogate. On real latents the nominal width is not the axis the model sees. Beyond $\dlat\sim140$ on CelebA and $\sim160$ on CIFAR-10 the coordinates the VAE adds are posterior-collapsed: their eigenvalues sit at the diffusion floor $\Delta_t$ (at least $15\%$ of coordinates for CelebA $\dlat\ge180$), the trace of the latent covariance is flat ($252.5$, $255.2$, $260.4$ at $\dlat=160,180,200$), and the effective dimension saturates ($89.5$, $90.3$, $87.9$). The surrogate summarizes this change through $q_d$, which falls from $1.473$ to $1.247$ over CelebA $160\to200$. Reading the surrogate at these values gives the right sign, longer hitting times and smaller final fractions, and accounts for $0.55$--$0.82$ of the log-slowdown of CelebA hitting times over $160\to200$ and $0.49$ for the CIFAR-10 $5\%$ hitting time over $160\to260$, but only $0.28$ and $0.15$ of the log-decline of the final fractions (\cref{app:theory}). The remainder is outside the surrogate.
+\paragraph{Image quality.}
+FID improves as the bottleneck is relieved, is best at intermediate widths, and worsens again at the widest latents: on CelebA from $38.9$ at $\dlat=140$ to $47$--$50$ at $\dlat=160$--$200$ (\cref{fig:real-fid-main}). Quality and copying are separate outcomes: lower memorization at large width comes with a loss in this measure of image quality.
 
-The operating-point mechanism in the RFNN does not establish what delays memorization in trained networks. In the synthetic MLPs of \cref{sec:phenomenon}, the first-layer mean-square pre-activation $q_{\rm M}$ is similar at 50k steps ($0.71$ at $\dlat=5$, $0.68$ at $\dlat=40$); it separates later, growing with memorization at small width: $q_{\rm M}(40)/q_{\rm M}(5)=0.96,\,0.70,\,0.47,\,0.30$ at $0.05$M, $0.25$M, $1$M and $5$M steps (five seeds; protocol in \cref{app:mlp-preactivation}), while the memorized fraction at $\dlat=5$ rises from $0.6\%$ to $29.9\%$. No initialization checkpoint is available. These measurements do not establish a dimension-dependent difference in $q_{\rm M}$ preceding memorization. A possible alternative concerns the target: the per-coordinate gap between the empirical and population scores grows $3.6\times$ ($3.7$ to $13.2$) from $\dlat=5$ to $40$. Fitting this target may require the network to increase its first-layer scale, but that causal explanation remains untested.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.5\linewidth]{figures/celeba_final_fid_vs_d.pdf}
+  \caption{Final CelebA FID after 5M steps against latent width, five-seed mean with $95\%$ confidence intervals: best at intermediate widths, worse at the widest. This FID is a subset-relative quality statistic (\cref{app:methods}).}
+  \label{fig:real-fid-main}
+\end{figure}
 
-The architecture comparison also limits the scope of the result. In a CelebA pilot with a spatial $4\times4\times\dlat$ VAE and a DiT-style score network, memorization rises with channel count, from about $22\%$ at $\dlat=5$ to roughly $48\%$ by $\dlat=8$--$10$, and the broad sweep shows no clean decline at large widths (\cref{fig:app-spatial-dit-summary,fig:app-spatial-dit-lowd}). Channel count there changes sixteen coordinates at once together with their spatial covariance, so it is not the same intervention; the fixed-width MLP result cannot be assumed to transfer.
+\paragraph{Predicting memorization before training.}
+\label{sec:predictor}\label{sec:spectral-predictor}
+From the frozen VAE latent spectrum alone, before any score model is trained, we estimate how the memorized fraction unfolds over training: the eigenvalues of the diffused latent second moment $M_t$ define an absorption clock, converted into per-width memorization curves and hitting times by a released calibration of one rate constant plus monotone threshold levels (\cref{app:spectral-predictor-clean}). \Cref{fig:predictor-main} overlays these estimates on the measured trajectories.
 
-\label{sec:predictor}
-We also evaluate a conditional sample-mode approximation (\cref{app:theory}) through a one-constant diagnostic clock for the memorization onset, $\tau_f(\dlat)=C\nsamp/g(q_d,1-\Delta_t/q_d)$ with $q_d=\operatorname{tr}M_t/\dlat$. Fit on all widths but one and evaluated on the held-out width, its log error is $0.41$ on CelebA ($\dlat\ge50$) and $0.15$ on CIFAR-10 ($\dlat\ge60$), comparable to the seven-parameter in-sample fit of the released predictor ($0.34$ and $0.15$); but a clock that depends on $\dlat$ alone reaches $0.13$ on CelebA, the fitted constant differs by $2\times$ between datasets, and over the broader CelebA $50\to200$ sweep it captures only $1.78\times$ of the $3.9\times$ slowdown. These diagnostic fits include widths below the identity threshold. These fits provide a limited diagnostic of the frozen-feature approximation; they do not validate a trained-network mechanism.
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/real_spectral_predictor_compact_2x2.pdf}
+  \caption{Spectral predictor overlaid on measured memorization at representative widths for CelebA and CIFAR-10. Blue: empirical five-seed memorized fraction with $95\%$ bands. Dashed red: the released calibrated fit, one rate constant plus monotone threshold levels, fit in-sample to observed hitting times across widths (not restricted to post-threshold widths; \cref{app:spectral-predictor-clean}). Circles mark observed hitting times; crosses the corresponding predictions. Agreement is in-sample fit quality, not held-out validation.}
+  \label{fig:predictor-main}
+\end{figure}
+
+Held out, this signal is weaker than the overlays suggest. Refit on all widths but one, the one-constant spectral clock $\tau_f(\dlat)=C\nsamp/g(q_d,1-\Delta_t/q_d)$, with $q_d=\operatorname{tr}M_t/\dlat$, reaches a log error of $0.41$ on CelebA ($\dlat\ge50$) and $0.15$ on CIFAR-10 ($\dlat\ge60$), against $0.13$ and $0.20$ for a clock that depends on $\dlat$ alone and comparable to the released fit's in-sample $0.34$ and $0.15$ (\cref{tab:compact-clock-fit}). The spectral clock is therefore not consistently better than the dimension-only baseline, its fitted constant differs by $2\times$ between datasets, and these fits include widths below the identity threshold. We therefore present the overlays as a descriptive in-sample fit and the clock as a diagnostic of the frozen-feature approximation, not a validated trained-network mechanism. Reading that surrogate at the measured operating points gives the right sign, longer hitting times and smaller final fractions, and accounts for $0.55$--$0.82$ of the CelebA log-slowdown and $0.49$ on CIFAR-10, but only $0.28$ and $0.15$ of the final-fraction log-decline (\cref{app:theory}).
+
+\paragraph{What does and does not carry over.}
+Two boundaries limit the result. In the synthetic MLPs of \cref{sec:phenomenon}, the first-layer mean-square pre-activation $q_{\rm M}$ is similar across widths early ($0.71$ at $\dlat=5$, $0.68$ at $\dlat=40$ at 50k steps) and separates only later: $q_{\rm M}(40)/q_{\rm M}(5)=0.96,\,0.70,\,0.47,\,0.30$ at $0.05$M, $0.25$M, $1$M and $5$M steps (\cref{app:mlp-preactivation}); these measurements do not establish a dimension-dependent difference in $q_{\rm M}$ preceding memorization. In a CelebA pilot with a spatial $4\times4\times\dlat$ VAE and a DiT-style score network, memorization instead rises from about $22\%$ at $\dlat=5$ to roughly $48\%$ by $\dlat=8$--$10$, with no clean decline at large widths (\cref{fig:app-spatial-dit-summary,fig:app-spatial-dit-lowd}); the fixed-width MLP result cannot be assumed to transfer.
