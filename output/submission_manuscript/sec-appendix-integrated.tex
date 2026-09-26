@@ -1,0 +1,481 @@
+\section{Experimental protocol}
+\label{app:protocol}\label{app:methods}
+
+This appendix gives the training and evaluation protocol, the controls needed
+to interpret the main results, and the architecture and prediction failures
+that limit their scope. The accompanying theory appendix distinguishes exact
+gradient-flow identities from conditional spectral approximations.
+
+\subsection{Data, score models, and sampling}
+
+The main synthetic sweep has $n=500$, $\dint=5$, ten equiprobable Gaussian
+mixture components, center norm $3$, within-component signal standard deviation
+$\sigsig=1$, and independent null-coordinate standard deviation
+$\signoise=0.5$. A random orthogonal matrix rotates the full vector before
+training. The main comparison uses
+$\dlat\in\{5,8,10,12,15,20,25,30,35,40\}$; the extension adds
+$\{60,80,100,120,140,160,180,200,220,240\}$.
+Changing $\dlat$ preserves the signal distribution while adding independent
+null coordinates. It also changes the input dimension and total null energy;
+the controls below separate these effects from changes in model width and
+the feature operating point.
+
+All vector-latent experiments use the Ornstein--Uhlenbeck perturbation
+\[
+ x_t=e^{-t}x_0+\sqrt{\Delta_t}\,\xi,
+ \qquad \Delta_t=1-e^{-2t},\qquad \xi\sim\mathcal N(0,I).
+\]
+The trainable MLPs minimize denoising score matching,
+$\mathbb E\|\sqrt{\Delta_t}s_\theta(x_t,t)+\xi\|^2$, with the squared
+residual summed over coordinates and averaged over the minibatch. Times are
+drawn uniformly from $[0.01,3]$. The analytic population score is an evaluation
+target; it is not used to train the synthetic MLP. The frozen-feature RFNN
+instead trains at $t=0.01$ and its saved-sweep implementation averages the
+loss over coordinates as well as samples. This normalization matters when
+converting its eigenvalue clocks to optimization steps
+(\cref{lem:gf-p1}).
+
+The score model has three GELU hidden layers of width $256$ and a linear
+output of dimension $\dlat$. The input concatenates $x_t$ with $32$ sine and
+$32$ cosine time features, using frequencies logarithmically spaced from
+$1$ to $1000$. Adam uses learning rate $10^{-4}$, batch size $256$, and a
+5M-step horizon for seeds $42$--$46$. Hidden width is fixed across the sweep.
+The alternative width rule $8\dlat$ is a capacity control, not the main
+dimension intervention.
+
+The vector experiments initialize $x\sim\mathcal N(0,I)$ at $t=3$ and use
+$500$ Euler--Maruyama steps to $t=0.01$. With
+$h=(3-0.01)/500$, each reverse-time update is
+\[
+ x\leftarrow x+\{x+2s_\theta(x,t)\}h+\sqrt{2h}\,\zeta,
+ \qquad \zeta\sim\mathcal N(0,I).
+\]
+The sampler stops at positive diffusion time and therefore retains terminal
+noise; a memorized sample need not be an exact numerical copy. The
+dimension-controlled tests in \cref{tab:e2-projection} use 5000 generated
+samples per seed. The image evaluations use 10k decoded samples per
+checkpoint against the 1k diffusion training subset.
+
+Each latent width has its own convolutional VAE trained on the full available
+training split, before the diffusion subset is selected. CelebA uses the local
+CelebA-HQ split with 21k training and 6k validation images, resized to
+$32\times32$ grayscale; CIFAR-10 uses the standard 50k/10k split at
+$32\times32$ RGB. The final VAE checkpoints use a five-stage ResNet-style
+encoder/decoder with channel widths $(32,64,128,256,512)$, stride-two
+downsampling, GroupNorm/SiLU residual blocks, transpose-convolution
+upsampling, and a Tanh output. Their capacity objective is
+$\mathcal L_{\rm recon}+\gamma|\mathrm{KL}-C(t)|$, with an early warm-up
+of $C(t)$; the checkpoint is selected by validation objective. The same
+farthest-first diverse subset of 1000 training images is used across latent
+widths for each dataset. Diffusion trains on encoder means, not samples from
+the VAE posterior.
+
+The vector-latent score model is a depth-five MLP with hidden width $1024$
+and sinusoidal time features. It uses SGD with learning rate $10^{-3}$,
+momentum $0.8$, batch size $512$, and 5M steps over five seeds. Hidden width
+is fixed, although input/output parameter counts grow with $\dlat$.
+Training loss is logged every 10k steps; pixel-space memorization and FID
+are evaluated every 100k steps, both against the same 1k subset. This FID is
+a subset-relative quality statistic, not a full-dataset benchmark FID.
+Nonfinite runs are optimization failures. The final CIFAR-10 aggregate uses
+stable, unclipped replacement runs with the same SGD settings. Clipped
+diagnostic runs, which suppressed memorization, are not mixed into it.
+
+\subsection{Metrics and their limitations}
+
+A generated point is counted as memorized when its distances to the nearest
+and second-nearest training points satisfy
+$\|\hat x-\mathrm{NN}_1\|/\|\hat x-\mathrm{NN}_2\|<1/3$
+\citep{bonnaire2025}. Distances are in latent space for synthetic data and
+decoded pixel space for images. The reference is the diffusion training
+subset, not the full VAE training split. Curves report five-seed means with
+95\% confidence bands unless stated otherwise. Hitting times use the first
+saved evaluation reaching a specified fraction; they are resolution-limited
+and right-censored at 5M steps, not continuously observed crossing times.
+
+For synthetic data we also project both training and generated points onto
+the known five-dimensional signal subspace. This removes the growing null
+distance from the test without making detection perfect: signal-copy
+controls are detected at about $57$--$58\%$ at every width under the
+terminal-noise convention. For images we first test immediate VAE
+reconstructions of the same 1k subset. The smallest width at which 95\% of
+these reconstructions pass the ratio test is approximately $70$ on CelebA
+and $140$ on CIFAR-10. We call this an \emph{identity threshold}; it is an
+operational property of the VAE and metric, not an estimate with a theorem
+identifying the manifold's intrinsic dimension. Below it, low pixel-space
+memorization may be caused by the decoder erasing identity. Above it,
+decoder changes and reconstruction distortion can still affect the test.
+
+\section{Frozen-feature controls}
+\label{app:rfnn-clean}\label{app:appendix-figures}
+\label{app:width-controls}
+
+These experiments measure feature spectra; they do not generate samples or
+measure a memorized fraction. The default setting is the synthetic GMM above,
+$t=0.01$, and the RFNN of \cref{eq:rfnn}. The controlled-width and fixed-width panels below cover two of the three
+released rules: $p=64\dlat$, $p=\dlat+n+300$, and fixed $p=1800$ with
+fixed total null energy. The latter uses
+$\signoise^2=E_{\rm null}/(\dlat-\dint)$ where null coordinates are present.
+It removes increasing feature count and increasing total null variance; it
+does not hold the operating point $q$ fixed. The fixed-$q$ intervention in
+\cref{fig:theory-main} addresses that separate mechanism directly.
+
+The feature correlation is estimated with $K=50$ noise draws in the
+$p=64\dlat$ raw-data spectra and $K=500$ in the $p=\dlat+n+300$ set.
+A single-draw estimate has rank at most $n$; an average of $K$ estimates has
+rank at most $\min(p,nK)$ and can be full rank. Accordingly, purple tails in
+the noise-averaged plots are not exact rank-null spaces. Colored groups are
+assigned by sorted eigenvalue index, not fitted clusters or established
+population/sample alignment. At $d\ge n$, the $n-d$ group count used in the
+main theoretical regime no longer applies. Those extended panels are stress
+tests outside $p>n>d$.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.94\linewidth]{figures/rfnn_exp2_pndr.pdf}
+ \caption{Representative latent-dimension spectra with $p=\dlat+n+300$,
+ $\dint=5$, $n=500$, $\sigsig=1$, $\signoise=0.5$, and center norm $3$.
+ Red, green, blue, and purple mark signal, noise-dimension, sample, and tail
+ index groups; dashed lines show group median log-eigenvalues. Visible gaps
+ support a spectral description in this configuration, but coloring alone
+ does not prove alignment or separation. The extended high-$d$ panels leave
+ the $d<n$ regime.}
+ \label{fig:app-rfnn-exp2-pndr}
+\end{figure}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.94\linewidth]{figures/rfnn_exp2_pfixed.pdf}
+ \caption{Fixed-width, fixed-total-null-energy control: $p=1800$ and
+ $\signoise^2=E_{\rm null}/(\dlat-\dint)$. The signal distribution and
+ feature count are fixed while null variance is distributed across more
+ coordinates. Separation persists in parts of this sweep, but the control
+ does not isolate a count-of-modes explanation: the per-coordinate variance
+ entering $\tanh$ still changes. Colors use the index convention of
+ \cref{fig:app-rfnn-exp2-pndr}.}
+ \label{fig:app-rfnn-exp2-pfixed}
+\end{figure}
+
+The complementary source-dimension sweep fixes $\dlat=20$ and varies
+$\dint\in\{2,5,8,12,16,20,25,30,35,40\}$ under the same width rules.
+Below $\dint=20$ the number of observed null coordinates decreases; beyond
+that boundary, source variation is compressed into the fixed observed space
+and there is no literal negative-sized null block. Gaussian robustness runs
+remove mixture centers and vary $\signoise\in\{0.1,0.3,0.5\}$ at
+$\sigsig=1$, or $\sigsig\in\{0.5,1,1.5\}$ at $\signoise=0.3$.
+\Cref{fig:app-rfnn-robustness} retains the null-noise sweep. The location and
+visibility of the groups depend on these scales; the noise-dimension/sample
+gap nearly closes in the separate $\signoise=0.01$ runs. Thus four separated
+components are not a universal consequence of adding dimensions.
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.92\linewidth]{figures/rfnn_exp2_robust_sigma_pndr.pdf}
+ \caption{Robustness to removing the mixture centers. Pure anisotropic
+ Gaussian data with $\dint=5$, $\sigsig=1$, and rows
+ $\signoise\in\{0.1,0.3,0.5\}$, using $p=\dlat+n+300$. Changing null
+ variance moves the noise-dimension group and its separation from the
+ sample group. The effect therefore depends on covariance and nonlinear
+ feature scale, not only on group cardinalities.}
+ \label{fig:app-rfnn-robustness}
+\end{figure}
+\FloatBarrier
+
+\section{Synthetic MLP controls and score diagnostics}
+\label{app:synthetic-mlp-clean}
+
+The full fixed-width sweep retains the delayed memorization seen in the
+main-text range. \Cref{fig:app-synthetic-mlp-mem} shows trajectories rather
+than only final fractions, and the width-scaled control shows why fixing the
+hidden width matters. A later rise in memorization does not establish that
+the trained MLP follows the frozen-feature dynamics: all RFNN modes learn
+in parallel, and a trainable first layer can change its features.
+
+\begin{figure}[htbp]
+ \centering
+ \begin{subfigure}{0.57\linewidth}
+  \includegraphics[width=\linewidth]{figures/synthetic_mlp_mem_over_steps_full.pdf}
+  \caption{Fixed hidden width $256$, full dimension sweep.}
+ \end{subfigure}\hfill
+ \begin{subfigure}{0.40\linewidth}
+  \includegraphics[width=\linewidth]{figures/synthetic_mlp_final_mem_ratio_scaled8d.pdf}
+  \caption{Hidden width $8\dlat$, final fraction.}
+  \label{fig:app-synthetic-mlp-scaled}
+ \end{subfigure}
+ \caption{Synthetic MLP controls, five seeds and 5M steps. Left: the
+ fixed-width trajectories extend through $\dlat=240$. Right: scaling hidden
+ width from $40$ to $320$ changes capacity; memorization stays near the
+ 1\% level and rises again for $\dlat\ge30$. This second sweep cannot
+ isolate latent dimension.}
+ \label{fig:app-synthetic-mlp-mem}
+\end{figure}
+
+\begin{table}[htbp]
+ \centering\small
+ \caption{Dimension-controlled test at 5M steps (five seeds, 5000 samples
+ each). Exact-copy controls add the sampler's terminal noise to training
+ points; signal-copy controls preserve signal coordinates and redraw null
+ coordinates. $\alpha$ is learned-score alignment with the empirical score
+ in signal coordinates at $t=0.1$, with $0$ corresponding to the population
+ score and $1$ to an exact empirical fit.}
+ \label{tab:e2-projection}
+ \begin{tabular}{lcccc}
+ \toprule
+  & $\dlat=5$ & $10$ & $20$ & $40$\\
+ \midrule
+ model samples, full-space test & $29.9\%$ & $16.9\%$ & $3.6\%$ & $0.1\%$\\
+ model samples, signal-projected test & $29.9\%$ & $16.8\%$ & $5.8\%$ & $1.2\%$\\
+ fresh draws, signal-projected test & $0.4\%$ & $0.4\%$ & $0.4\%$ & $0.4\%$\\
+ \midrule
+ exact copies, full-space test & $57\%$ & $69\%$ & $84\%$ & $97\%$\\
+ signal copies, full-space test & $57\%$ & $0.8\%$ & $0.0\%$ & $0.0\%$\\
+ signal copies, signal-projected test & $57\%$ & $57\%$ & $58\%$ & $58\%$\\
+ \midrule
+ $\alpha$, 0.25M steps & $0.54$ & $0.37$ & $0.22$ & $0.09$\\
+ $\alpha$, 5M steps & $0.75$ & $0.54$ & $0.39$ & $0.31$\\
+ \bottomrule
+ \end{tabular}
+\end{table}
+
+The plotted error is recovered from saved held-out denoising losses by
+$\widehat e=L_{\rm test}/\Delta_t-\widehat C/\dlat$, per coordinate,
+where $\widehat C$ estimates
+$\mathbb E\|s^\star-s_{\rm cond}\|^2$ on the same 2048 held-out noisy
+pairs using the corrected analytic GMM score. This corrects a rotation-frame
+error in the originally logged analytic diagnostic; training did not use
+that diagnostic. The DSM identity is exact in expectation, but a
+finite-sample cross term remains, so these are recovered estimates rather
+than direct checkpoint evaluations. At 5M steps the mean per-coordinate
+error is $2.59$ for $\dlat=5$, $2.26$--$2.35$ for $8$--$40$, and $0.53$
+for $240$. Larger dimensions delay departure from the population score;
+within $5$--$40$ they do not preserve a lower final error at this horizon.
+
+\begin{figure}[htbp]
+ \centering
+ \begin{subfigure}{0.48\linewidth}
+  \includegraphics[width=\linewidth]{figures/synthetic_mlp_score_error_full.pdf}
+  \caption{Summed over coordinates.}
+ \end{subfigure}\hfill
+ \begin{subfigure}{0.48\linewidth}
+  \includegraphics[width=\linewidth]{figures/synthetic_mlp_score_error_per_dim_full.pdf}
+  \caption{Per coordinate.}
+ \end{subfigure}
+ \caption{Recovered population score error at $t=0.1$ over the complete
+ fixed-width sweep, five-seed mean with 95\% CI. Per-coordinate normalization
+ removes the mechanical increase in the number of outputs. The widest
+ latents have not returned to the small-dimension error plateau by 5M steps.
+ The recovery and finite-sample limitation are stated above.}
+ \label{fig:app-synthetic-mlp-score}
+\end{figure}
+
+\label{app:mlp-preactivation}
+We measure
+$q_{\rm M}=(NH)^{-1}\sum_{i,j}h_j(x_{t,i},t)^2$, where $h$ is the
+first linear layer's output including bias and Fourier time embedding,
+$H=256$, $N=4096$ held-out population draws, and $t=0.1$. This uncentered
+second moment includes learned offsets and differs from the isotropic RFNN
+operating point. Test draws use seed $9999$ and diffusion noise seed $123$,
+fixed across checkpoints. Averaged over seeds $42$--$46$, at
+$0.05$M, $0.25$M, $1$M, and $5$M steps the values are
+$(0.710,1.118,1.621,2.813)$ for $\dlat=5$ and
+$(0.685,0.780,0.762,0.836)$ for $\dlat=40$.
+No initialization checkpoint is available. The first measurement is at
+50k steps, when these values are similar; their later separation does not
+establish a width-set operating-point difference preceding memorization.
+\FloatBarrier
+
+\section{Image identity, quality, and memorization timing}
+\label{app:vae-clean}\label{app:real-diffusion-clean}
+
+\Cref{fig:app-vae-metrics} provides the reconstruction check behind the
+identity thresholds. \Cref{fig:app-real-trajectories} shows the aggregate
+memorization and FID trajectories. Quality and copying are separate outcomes:
+on CelebA the best reported FID is $38.9$ at $\dlat=140$, worsening to
+$47$--$50$ at $160$--$200$ while memorization falls. The post-threshold
+CIFAR-10 hitting-time trend is not strictly monotone.
+
+\begin{figure}[htbp]
+ \centering
+ \begin{subfigure}{0.96\linewidth}
+  \includegraphics[width=\linewidth]{figures/vae_diagnostics/celeba_reconstruction_mem_vs_d.pdf}
+  \caption{CelebA.}
+ \end{subfigure}\par\medskip
+ \begin{subfigure}{0.96\linewidth}
+  \includegraphics[width=\linewidth]{figures/vae_diagnostics/cifar10_reconstruction_mem_vs_d.pdf}
+  \caption{CIFAR-10.}
+ \end{subfigure}
+ \caption{Pixel-space ratio test on immediate VAE reconstructions of the
+ 1k diffusion subset. Each row shows the detected fraction, mean distance
+ ratio, and reconstruction MSE. These curves measure identity preservation
+ by the encoder/decoder before score-model training. They locate the
+ operational 95\% identity thresholds near latent widths $70$ and $140$;
+ low reconstruction copying is not evidence of a nonmemorizing diffusion
+ process.}
+ \label{fig:app-vae-metrics}
+\end{figure}
+
+\begin{figure}[htbp]
+ \centering
+ \begin{subfigure}{0.48\linewidth}
+  \includegraphics[width=\linewidth]{figures/celeba_mem_over_steps_ci.pdf}
+  \caption{CelebA memorization.}
+ \end{subfigure}\hfill
+ \begin{subfigure}{0.48\linewidth}
+  \includegraphics[width=\linewidth]{figures/cifar10_mem_over_steps_ci.pdf}
+  \caption{CIFAR-10 memorization.}
+ \end{subfigure}
+ \begin{subfigure}{0.48\linewidth}
+  \includegraphics[width=\linewidth]{figures/celeba_fid_over_steps_ci.pdf}
+  \caption{CelebA FID.}
+ \end{subfigure}\hfill
+ \begin{subfigure}{0.48\linewidth}
+  \includegraphics[width=\linewidth]{figures/cifar10_fid_over_steps_ci.pdf}
+  \caption{CIFAR-10 FID.}
+ \end{subfigure}
+ \caption{Five-seed real-data trajectories with 95\% confidence bands.
+ Memorization applies the pixel-space ratio test to decoded samples; FID
+ uses the same 1k training subset as its reference. The two statistics
+ measure different behavior, and comparisons below the VAE identity
+ threshold mix diffusion learning with representation loss.}
+ \label{fig:app-real-trajectories}
+\end{figure}
+
+\begin{table}[htbp]\centering\small
+\caption{Empirical hitting times on the real-data sweeps: first evaluation step (in millions, mean $\pm$ sd over seeds) at which the pixel-space memorized fraction exceeds the threshold; $c$ = seeds censored at the 5M-step horizon. Source: \texttt{\{celeba,cifar10\}\_empirical\_tau\_summary.csv} in the analysis repository. Means and standard deviations use only seeds that cross; censored seeds are shown separately. These times support \cref{app:theory-predictor,app:theory-general}.}
+\label{tab:hitting-times-real}
+\begin{tabular}{rccc|rccc}\toprule
+\multicolumn{4}{c|}{CelebA ($\nsamp=1000$)} & \multicolumn{4}{c}{CIFAR-10 ($\nsamp=1000$)}\\
+$\dlat$ & thr.\ 0.01 & 0.05 & 0.10 & $\dlat$ & thr.\ 0.01 & 0.05 & 0.10\\\midrule
+10 & -- ($c$=5) & -- ($c$=5) & -- ($c$=5) & 20 & 1.90$\pm$0.19 & -- ($c$=5) & -- ($c$=5)\\
+20 & 0.48$\pm$0.04 & 1.34$\pm$0.05 & -- ($c$=5) & 40 & 0.40$\pm$0.00 & 1.42$\pm$0.13 & -- ($c$=5)\\
+30 & 0.30$\pm$0.00 & 0.50$\pm$0.00 & 0.76$\pm$0.05 & 60 & 0.30$\pm$0.00 & 0.54$\pm$0.05 & 0.90$\pm$0.00\\
+40 & 0.20$\pm$0.00 & 0.34$\pm$0.05 & 0.50$\pm$0.00 & 80 & 0.30$\pm$0.00 & 0.66$\pm$0.05 & 0.98$\pm$0.04\\
+50 & 0.20$\pm$0.00 & 0.30$\pm$0.00 & 0.40$\pm$0.00 & 100 & 0.32$\pm$0.04 & 0.72$\pm$0.04 & 1.12$\pm$0.04\\
+60 & 0.20$\pm$0.00 & 0.30$\pm$0.00 & 0.40$\pm$0.00 & 120 & 0.48$\pm$0.04 & 1.02$\pm$0.08 & 1.44$\pm$0.09\\
+70 & 0.20$\pm$0.00 & 0.30$\pm$0.00 & 0.40$\pm$0.00 & 140 & 0.66$\pm$0.05 & 1.10$\pm$0.10 & 1.46$\pm$0.11\\
+80 & 0.20$\pm$0.00 & 0.32$\pm$0.04 & 0.50$\pm$0.00 & 160 & 0.68$\pm$0.04 & 1.04$\pm$0.05 & 1.26$\pm$0.05\\
+90 & 0.20$\pm$0.00 & 0.40$\pm$0.00 & 0.58$\pm$0.04 & 180 & 0.66$\pm$0.05 & 1.02$\pm$0.04 & 1.34$\pm$0.11\\
+100 & 0.20$\pm$0.00 & 0.40$\pm$0.00 & 0.64$\pm$0.05 & 200 & 0.66$\pm$0.05 & 1.18$\pm$0.13 & 1.80$\pm$0.32\\
+120 & 0.30$\pm$0.00 & 0.60$\pm$0.00 & 0.90$\pm$0.07 & 220 & 0.68$\pm$0.04 & 1.42$\pm$0.08 & 2.38$\pm$0.15\\
+140 & 0.40$\pm$0.00 & 0.70$\pm$0.00 & 0.92$\pm$0.04 & 240 & 0.70$\pm$0.00 & 1.50$\pm$0.07 & 2.68$\pm$0.13\\
+160 & 0.54$\pm$0.05 & 0.92$\pm$0.08 & 1.14$\pm$0.05 & 260 & 1.08$\pm$0.68 & 2.52$\pm$1.39 & 3.40$\pm$0.24 ($c$=1)\\
+180 & 0.72$\pm$0.04 & 1.08$\pm$0.04 & 1.36$\pm$0.05 &  & -- & -- & --\\
+200 & 0.72$\pm$0.04 & 1.16$\pm$0.05 & 1.56$\pm$0.05 &  & -- & -- & --\\
+\bottomrule\end{tabular}\end{table}
+\FloatBarrier
+
+\section{Spatial-DiT pilot: a limit of architectural transfer}
+\label{app:spatial-dit}
+
+The CelebA pilot uses a spatial VAE with a $4\times4\times\dlat$ latent
+grid. Here $\dlat$ is channel count, so each increment adds sixteen scalar
+coordinates and changes the cross-position/channel covariance. The broad
+seed-42 sweep uses an unconditional DiT-S-style trunk with hidden size
+$384$, depth $12$, six attention heads, MLP ratio $4$, batch size $1024$,
+learning rate $10^{-4}$, EMA decay $0.9999$, and gradient clipping at $1$.
+Evaluations at $20$, $40$, $60$, $80$, $100$, $200$, $300$, $400$, and
+$500$k steps use 1000 generated samples and the same diverse 1k subset for
+pixel-space memorization and FID.
+
+The broad sweep does not show a clean high-width decline in memorization
+(\cref{fig:app-spatial-dit-summary}). The low-channel follow-up over seeds
+$39$--$43$ instead increases from about $22\%$ memorization at five
+channels to $48\%$ at eight to ten channels, while FID improves from about
+$50$ to $36$ (\cref{fig:app-spatial-dit-lowd}). This is negative transfer
+evidence for an architecture-independent width rule. Because the
+representation, score architecture, optimizer treatment, and scalar
+dimension all differ from the vector-MLP setting, it does not identify which
+change causes the difference.
+
+\begin{figure}[htbp]
+ \centering
+ \begin{subfigure}{0.48\linewidth}
+  \includegraphics[width=\linewidth]{figures/dit/latest_mem_by_d.pdf}
+  \caption{Memorization.}
+ \end{subfigure}\hfill
+ \begin{subfigure}{0.48\linewidth}
+  \includegraphics[width=\linewidth]{figures/dit/latest_fid_by_d.pdf}
+  \caption{FID.}
+ \end{subfigure}
+ \caption{Latest available evaluation of the broad spatial-DiT pilot
+ (seed 42). The horizontal axis counts channels; the scalar latent
+ dimension is $16\dlat$. Memorization remains high across many widths and
+ does not reproduce the fixed-vector-MLP decline.}
+ \label{fig:app-spatial-dit-summary}
+\end{figure}
+
+\begin{figure}[htbp]
+ \centering
+ \includegraphics[width=0.9\linewidth]{figures/dit/lowd_mem_fid_seed39_43.pdf}
+ \caption{Low-channel spatial-DiT follow-up, seeds 39--43. Channels
+ $5$--$10$ correspond to $80$--$160$ scalar coordinates. Memorization rises
+ as FID improves; these results limit the main empirical claim to the tested
+ vector-latent, fixed-width MLP setup.}
+ \label{fig:app-spatial-dit-lowd}
+\end{figure}
+\FloatBarrier
+
+\section{What the released spectrum predictor fits}
+\label{app:spectral-predictor-clean}
+
+The released predictor uses frozen VAE encoder means, but it is calibrated
+against measured diffusion hitting times. It therefore does not inspect
+score-model weights yet is not an uncalibrated prediction from data alone.
+For the same 1k subset let $Z_d$ contain encoder means as rows. At $t=0.1$,
+\[
+ M_t(d)=e^{-2t}Z_d^\top Z_d/n+\Delta_t I,
+ \qquad
+ P_d(s)=\frac{\sum_i w_i(d)(1-e^{-\kappa\lambda_i(d)s})^2}
+                  {\sum_i w_i(d)},
+\]
+where $\lambda_i(d)$ are eigenvalues of the uncentered second moment
+$M_t(d)$. The unweighted fit uses $w_i=1$; the weighted diagnostic uses
+$w_i=\max(\lambda_i-\beta_d,0)$ for an estimated isotropic floor
+$\beta_d$. These are data-side eigenvalues, not sample-mode RFNN rates.
+A single fitted $\kappa$ also cannot explicitly represent the changing
+$a_1(q_d)^2/d$ factor of the RFNN surrogate.
+
+The released scripts fit one global $\kappa$ and six ordered pressure
+thresholds $\theta_f$ for memorization fractions
+$f\in\{0.01,0.05,0.10,0.25,0.50,0.75\}$, with
+$\widehat\tau_f(d)=\inf\{s:P_d(s)\ge\theta_f\}$.
+They scan $\log_{10}\kappa$ from $-12$ to $-4$, compute empirical-pressure
+threshold averages weighted by the number of observed seeds, impose
+monotonicity by isotonic pooling, and minimize mean squared log hitting-time
+error. Calibration uses available observed hitting-time means across widths;
+it is not restricted to widths above the VAE identity threshold. These are
+seven fitted quantities per dataset, with no per-width fitting and no
+anchored sigmoid response in the released implementation.
+
+\begin{figure}[htbp]
+ \centering
+ \begin{subfigure}{0.48\linewidth}
+  \includegraphics[width=\linewidth]{figures/celeba_spectral_tau_pred_vs_obs.pdf}
+  \caption{CelebA.}
+ \end{subfigure}\hfill
+ \begin{subfigure}{0.48\linewidth}
+  \includegraphics[width=\linewidth]{figures/cifar10_spectral_tau_pred_vs_obs.pdf}
+  \caption{CIFAR-10.}
+ \end{subfigure}
+ \caption{Released calibrated spectral-pressure fit. Predictions and
+ observations share calibration data, so visual agreement is in-sample fit
+ quality rather than held-out validation. Unreached thresholds are censored;
+ low-width points may also be limited by VAE identity preservation. The
+ separate one-constant sample-mode diagnostic and leave-one-width-out errors
+ are reported in \cref{app:theory}.}
+ \label{fig:app-spectral-tau}
+\end{figure}
+
+The scripts exclude unobserved crossing times rather than fitting a survival
+model; means based on the seeds that cross can be biased downward when other
+seeds are censored. The one-constant $g$-clock discussed in
+\cref{sec:predictor,app:theory} is a distinct diagnostic, not the mechanism
+used to generate these released plots. Its held-out error is compared with
+the released fit's in-sample error, and its calibration differs across
+datasets. Neither fit establishes a trained-network mechanism. Finally,
+changing a query threshold to $1/n$ while holding the saved $n=1000$
+spectrum fixed changes the question to one absolute copy; it is not an
+experimental training-set-size sweep. A claim about how dynamics depend on
+$n$ would require recomputing the subsets and spectra and retraining or
+reevaluating the models.
+\FloatBarrier

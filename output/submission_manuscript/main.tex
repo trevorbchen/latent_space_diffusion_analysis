@@ -1,0 +1,115 @@
+\documentclass{article}
+
+% Recommended packages for figures and typography
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{subcaption}
+\usepackage{booktabs}
+\usepackage{float}                  % provides the [H] placement specifier
+\usepackage{placeins}               % provides \FloatBarrier
+
+% hyperref makes hyperlinks in the resulting PDF.
+\usepackage[hidelinks]{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Initial blind submission
+\usepackage{iclr2027_conference,times}
+% \usepackage[preprint]{icml2026}        % for preprint
+% \usepackage[accepted]{icml2026}        % for camera-ready
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage{bm}
+\usepackage{xcolor}
+\usepackage{nicefrac}
+
+% cleveref (capitalized refs)
+\usepackage[capitalize,noabbrev]{cleveref}
+
+% Theorem styles
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{assumption}[theorem]{Assumption}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\crefname{assumption}{Assumption}{Assumptions}\Crefname{assumption}{Assumption}{Assumptions}
+\crefname{remark}{Remark}{Remarks}\Crefname{remark}{Remark}{Remarks}
+
+% Drafting macros (mirror GenMol style)
+\newcommand{\todo}[1]{\textcolor{magenta}{#1}}
+\newcommand{\needcite}{\rule[-0.2ex]{1.5em}{1.4ex}}
+\newcommand{\figplaceholder}[1]{%
+  \fbox{\parbox{0.97\linewidth}{\centering\vspace{1.4cm}%
+    \textcolor{magenta}{\sffamily\bfseries [PLACEHOLDER FIGURE: #1]}%
+    \vspace{1.4cm}}}%
+}
+\newcommand{\figsquare}[1]{%
+  \fbox{\parbox{0.55\linewidth}{\centering\vspace{2.6cm}%
+    \textcolor{magenta}{\sffamily\bfseries [PLACEHOLDER FIGURE: #1]}%
+    \vspace{2.6cm}}}%
+}
+
+% Math macros
+\newcommand{\dlat}{d_{\mathrm{latent}}}
+\newcommand{\dint}{d_{\mathrm{intrinsic}}}
+\newcommand{\taugen}{\tau_{\mathrm{gen}}}
+\newcommand{\taumem}{\tau_{\mathrm{mem}}}
+\newcommand{\Umat}{\bm{U}}
+\newcommand{\Sigmadata}{\bm{\Sigma}_{\mathrm{data}}}
+\newcommand{\sigsig}{\sigma_{\mathrm{sig}}}
+\newcommand{\signoise}{\sigma_{\perp}}
+\newcommand{\nsamp}{n}
+\newcommand{\pwidth}{p}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\E}{\mathbb{E}}
+\DeclareMathOperator{\diag}{diag}
+
+% Running header
+\title{How Excess Latent Dimensionality Delays\\ Memorization in Diffusion Models}
+
+% Authors are anonymized automatically by the style unless \iclrfinalcopy is set.
+\author{Anonymous authors}
+
+\begin{document}
+
+\maketitle
+
+\raggedbottom
+
+% --- Abstract ---------------------------------------------------------------
+\input{abstract-rescoped}
+
+% --- 9-page main text (ICLR 2027) ---------------------------------------------
+\input{sec9-intro}
+\input{sec9-setup}
+\input{sec9-phenomenon}
+\input{sec9-theory}
+\input{sec9-real}
+\input{sec9-discussion}
+
+% Main text ends before the page break; end matter is outside the nine-page limit.
+\label{sec:main-end}
+\clearpage
+
+% --- References -------------------------------------------------------------
+% BibTeX regenerates the bibliography; main.bbl is also supplied for portability.
+\input{sec-ai-disclosure}
+
+\bibliographystyle{iclr2027_conference}
+\bibliography{references}
+
+% --- Supporting appendix --------------------------------------------------
+\appendix
+\onecolumn
+\input{sec-appendix-integrated}
+\input{sec-appendix-theory}
+
+\end{document}

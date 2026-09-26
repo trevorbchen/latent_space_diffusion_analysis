@@ -1,0 +1,259 @@
+% Compact replacement: exact identities, conditional scales and calibration.
+\section{Supporting theory and spectral diagnostics}
+\label{app:theory}
+
+The finite-dimensional gradient-flow identities below are exact for a fixed feature operator. The spectral interpretation is a conditional approximation checked against the released spectra. Its connection to a generated-sample memorization fraction, and its transfer to trained features, remain unproved. We use $d=\dlat$, $D=\dint$, $n=\nsamp$, $p=\pwidth$ and $\Delta_t=1-e^{-2t}$ throughout this appendix.
+
+\subsection{Feature operators and exact training dynamics}
+\label{app:theory-setup}\label{app:operator-crosswalk}
+
+At a fixed $t>0$, let $x_t^\mu=e^{-t}x^\mu+\sqrt{\Delta_t}\eta^\mu$, $y^\mu=-\eta^\mu/\sqrt{\Delta_t}$, and $\phi(x)=p^{-1/2}\tanh(Wx/\sqrt d)$ with independent standard Gaussian entries of the frozen $W$. The trained readout is $s_A=A\phi$, initialized at zero. Define
+\begin{equation}\label{eq:compact-objective}
+ \begin{aligned}
+ &L_n(A)=\frac1{2n}\sum_{\mu=1}^n\E_\eta\|A\phi(x_t^\mu)-y^\mu\|^2,\\
+ &U=\frac1n\sum_\mu\E_\eta[\phi\phi^\top],\qquad
+ V=\frac1n\sum_\mu\E_\eta[y\phi^\top].
+ \end{aligned}
+\end{equation}
+We write $U$ for the main text's $\Umat$. Distinguish the one-draw operator $U_k^{(1)}$, its average $U^{(K)}=K^{-1}\sum_k U_k^{(1)}$, and its expectation $U=\E_\eta U_k^{(1)}$. Their ranks obey
+\[
+ \operatorname{rank}U_k^{(1)}\le\min(p,n),\qquad
+ \operatorname{rank}U^{(K)}\le\min(p,Kn).
+\]
+Thus $p-n$ zero eigenvalues are guaranteed only for a single draw when $p>n$. Neither the expectation nor the released $K=50$ spectra inherit that count; the fixed-$q$ control uses $K=40$. The exact conditional-covariance decomposition is
+\begin{equation}\label{eq:conditional-U}
+ U=B+C,\qquad B=\frac1n\sum_\mu m_\mu m_\mu^\top,\qquad
+ C=\frac1n\sum_\mu\operatorname{Cov}_\eta(\phi(x_t^\mu)),\qquad m_\mu=\E_\eta\phi(x_t^\mu).
+\end{equation}
+Both terms are positive semidefinite and $\operatorname{rank}B\le n$. This supplies no constant spectral floor without additional information about $C$.
+
+\citet[Theorems~3.1--3.2 and Appendix~C.5]{bonnaire2025} analyze Gaussian clean-data covariance and a noise-averaged operator. Their asymptotic floor weight is $1-(n+d)/p$ in the stated regime $p>n+d$, distinct from the single-copy rank deficit $1-n/p$; diffusion is already part of their construction. Their covariance argument cannot simply be replaced by already-diffused atoms. Our finite-rank Gaussian mixture also needs a separate outlier argument. \citet[Appendix~B]{george2025dsm} use a five-block pencil for Gaussian subspace data; its block dimensions do not count spectral bands. These results motivate the approximation below, rather than proving its four groups.
+
+\begin{lemma}[Exact readout dynamics]\label{lem:gf-p1}\label{prop:rse-p1}
+Let $U=\sum_i\lambda_i v_iv_i^\top\succeq0$, with decreasing eigenvalues. The minimum-norm optimum is $A^\star=VU^+$, and gradient flow from zero satisfies
+\begin{equation}\label{eq:compact-gf}
+ \begin{aligned}
+ &A(T)=A^\star(I-e^{-UT}),\qquad A(T)v_i=a_i^\star(1-e^{-\lambda_iT}),\\
+ &a_i^\star=\begin{cases}Vv_i/\lambda_i,&\lambda_i>0,\\0,&\lambda_i=0.\end{cases}
+ \end{aligned}
+\end{equation}
+With $\pi_i=\|a_i^\star\|^2$, the exact residual identities are
+\begin{equation}\label{eq:compact-rse}
+ \|A(T)-A^\star\|_F^2=\sum_i\pi_i e^{-2\lambda_iT},\qquad
+ L_n(A(T))-L_n(A^\star)=\frac12\sum_i\lambda_i\pi_i e^{-2\lambda_iT}.
+\end{equation}
+A mode is active only when $\pi_i>0$; full rank alone does not ensure activity.
+\end{lemma}
+\begin{proof}
+If $u\in\ker U$, the nonnegative sum $n^{-1}\sum_\mu\E(u^\top\phi)^2$ is zero, hence $Vu=0$. Therefore $A^\star U=V$. Completing the square in $L_n$ gives the minimum-norm optimum and $\nabla L_n=AU-V$. Solving $\dot A=-(A-A^\star)U$ gives \eqref{eq:compact-gf}; orthogonality of the $v_i$ and the completed square give \eqref{eq:compact-rse}.
+\end{proof}
+
+\label{rem:clock-p1}\label{prop:sgdmean-p1}
+The saved-sweep code stores $W/\sqrt d$ and logs unnormalized feature correlations, so $\lambda_{i,\mathrm{code}}=p\lambda_i$. Its fresh-draw loss and its expectation are
+\[
+ \ell_k(A)=\frac1{dn}\sum_\mu\|\sqrt{\Delta_t}A\phi(x_t^{\mu,k})+\eta^{\mu,k}\|^2,
+ \qquad\E_\eta\ell_k(A)=\frac{2\Delta_t}{d}L_n(A).
+\]
+Fresh-noise full-batch SGD, with learning rate $\eta_{\rm lr}$ and zero momentum, has step $A_{k+1}=A_k-h(A_kU_k^{(1)}-V_k^{(1)})$, where $h=2\Delta_t\eta_{\rm lr}/d$. Independence of the fresh draw from $A_k$ gives the exact mean Euler recursion $\E A_{k+1}=\E A_k-h(\E A_kU-V)$. The default $\eta_{\rm lr}=0.01d/\Delta_t$ therefore gives $T=0.02k$, with flow multiplier $e^{-0.02\lambda_i k}$ approximating the exact mean multiplier $(1-0.02\lambda_i)^k$. A signal e-fold is $p/(0.02\lambda_{D,\mathrm{code}})$ steps: about $788$ at $d=5$ and $8663$ at $d=200$. Loss of the mean iterate is not mean stochastic loss; parameter variance, finite-step error and Monte Carlo error are separate effects. This clock does not apply to the trainable MLP sweeps.
+
+\subsection{What spectral absorption says about a train--test gap}
+
+Let $\bar U=\E_{\rm pop}[\phi\phi^\top]$, $\bar V=\E_{\rm pop}[y\phi^\top]$, and $L(A)=\tfrac12\E_{\rm pop}\|A\phi-y\|^2$. Put $u_i(T)=1-e^{-\lambda_iT}$, $\bar u_{ij}=v_i^\top\bar Uv_j$, $\bar u_i=\bar u_{ii}$ and, for active modes, $\gamma_i=\langle a_i^\star,\bar Vv_i\rangle/(\lambda_i\pi_i)$.
+
+\begin{proposition}[Exact gap and its alignment requirement]\label{prop:gap-p1}
+The change in generalization gap from initialization is
+\begin{equation}\label{eq:gap-exact-p1}
+\begin{aligned}
+ G(T)&=[L(A(T))-L_n(A(T))]-[L(0)-L_n(0)]\\
+ &=\frac12\sum_{i,j}u_i u_j\bar u_{ij}\langle a_i^\star,a_j^\star\rangle
+   -\sum_i\gamma_i\lambda_i\pi_i u_i
+   +\frac12\sum_i\lambda_i\pi_i(1-e^{-2\lambda_iT}).
+\end{aligned}
+\end{equation}
+Terms with $\pi_i=0$ are zero. For any chosen active sample subset $\mathcal B$, define
+\[
+ G_{\mathcal B}^0(T)=\frac12\sum_{i\in\mathcal B}\pi_i
+ [\bar u_i u_i(T)^2+\lambda_i(1-e^{-2\lambda_iT})].
+\]
+It is increasing from zero. Dropping its diagonal alignment terms costs at most
+$\sum_{i\in\mathcal B}|\gamma_i|\lambda_i\pi_i u_i(T)$.
+In particular, a bound by $\gamma_0\sum_{\mathcal B}\lambda_i\pi_i$ requires $|\gamma_i|\le\gamma_0$, not merely $\gamma_i\le\gamma_0$.
+\end{proposition}
+\begin{proof}
+Insert $A(T)=\sum_i u_i a_i^\star v_i^\top$ into the two quadratic losses. The empirical quadratic and linear terms combine as $\lambda_i\pi_i(u_i-u_i^2/2)=\lambda_i\pi_i(1-e^{-2\lambda_iT})/2$. The remaining claims follow by the triangle inequality and monotonicity of each nonnegative bracket.
+\end{proof}
+
+\begin{definition}[Index edges and memorization interpretation]\label{def:taumem-p1}
+For $p\ge n>d>D$, use the index groups
+$\mathcal S=\{1,\ldots,D\}$, $\mathcal N=\{D+1,\ldots,d\}$, $\mathcal M=\{d+1,\ldots,n\}$ and $\mathcal Z=\{n+1,\ldots,p\}$. Interpreting $\mathcal S,\mathcal N$ as population modes requires their alignment with the population target and control of the off-diagonal sum in \eqref{eq:gap-exact-p1}. Interpreting $\mathcal M$ as sample-specific additionally requires small $|\gamma_i|$ on the relevant active subset. An index-based edge alone checks neither condition. If population-aligned modes are removed from $\mathcal M$, the remaining top eigenvalue can only decrease, so its inverse timescale can only increase.
+\end{definition}
+For perfectly aligned diagonal modes ($\bar u_i=\lambda_i$, $\gamma_i=1$), the diagonal gap contribution vanishes. Pure sample modes ($\gamma_i=0$) contribute to $G_{\mathcal B}^0$. More generally, population-block errors must be controlled in the weighted norm
+$\sum_{i\in\mathcal S\cup\mathcal N}\lambda_i\pi_i(|\bar u_i/\lambda_i-1|+2|\gamma_i-1|)$, together with the off-diagonal sum. These quantities have not been measured on the released sweep. Small tail eigenvalues also do not imply negligible target mass: $\pi_i=\|Vv_i\|^2/\lambda_i^2$. For example,
+$\|A(T)P_{\mathcal Z}\|_F^2\le T^2\|VP_{\mathcal Z}\|_F^2$, so a tail assessment needs target weights. We use edge times only as spectral proxies, without claiming a derived nearest-neighbor memorization threshold.
+
+\subsection{Operating point and conditional spectral scales}
+\label{app:theory-fourbulk}
+
+\begin{lemma}[Operating point and Hermite coefficients]\label{lem:q-p1}\label{lem:coeffs-buf}
+For the synthetic construction with center norm $s$, within-signal variance $\sigsig^2$ and null variance $\signoise^2$, the expected per-coordinate second moment is
+\begin{equation}\label{eq:fourbulk-q}
+ q(d)=\Delta_t+e^{-2t}\left[\signoise^2+
+          \frac{s^2+D(\sigsig^2-\signoise^2)}d\right].
+\end{equation}
+This is an expectation over the training-set construction; realized traces fluctuate. It decreases with $d$ if $s^2+D(\sigsig^2-\signoise^2)>0$. For $z\sim\mathcal N(0,1)$ define
+\begin{equation}\label{eq:compact-coefficients}
+ \begin{aligned}
+ &a_1(q)=\E\operatorname{sech}^2(\sqrt qz),\qquad
+ c_k(q)=\frac{\E[\tanh(\sqrt qz)\mathrm{He}_k(z)]}{\sqrt{k!}},\\
+ &a_*(q)^2=\sum_{k\ge3\ {\rm odd}}c_k(q)^2.
+ \end{aligned}
+\end{equation}
+Then $c_1=\sqrt q\,a_1$, $a_1$ decreases with $q$, and
+\begin{equation}\label{eq:compact-hermite-trace}
+ a_1(q)^2q+a_*(q)^2=\E\tanh^2(\sqrt qz),\qquad
+ a_*(q)^2=\frac23q^3\left[1-8q+\frac{266}{5}q^2+O(q^3)\right].
+\end{equation}
+\end{lemma}
+\begin{proof}
+The expected trace of the clean second moment is $s^2+D\sigsig^2+(d-D)\signoise^2$; diffusion adds $d\Delta_t$. Stein's identity gives $c_1$ and Hermite Parseval gives the trace identity. Monotonicity of $a_1$ follows pointwise from $\operatorname{sech}^2(\sqrt qz)$. The Taylor series of $\tanh$ gives $c_3^2=\tfrac23q^3(1-8q+50q^2+O(q^3))$ and $c_5^2=\tfrac{32}{15}q^5+O(q^6)$; their sum gives the displayed coefficient. Numerical tables use quadrature, not this small-$q$ expansion.
+\end{proof}
+
+\label{lem:fourbulk-kernel}
+For fixed input points, Gaussianity over a row of $W$ gives the exact kernel
+\begin{equation}\label{eq:fourbulk-hermite}
+ \begin{aligned}
+ K_{\mu\nu}&=\sum_{k\ {\rm odd}}c_k(q_\mu)c_k(q_\nu)\rho_{\mu\nu}^{k}\\
+ &=a_1(q_\mu)a_1(q_\nu)\frac{x_t^\mu\cdot x_t^\nu}{d}+(K_{\rm res})_{\mu\nu},
+ \end{aligned}
+\end{equation}
+where $q_\mu=\|x_t^\mu\|^2/d$, $\rho_{\mu\nu}=x_t^\mu\cdot x_t^\nu/(d\sqrt{q_\mu q_\nu})$ and $(K_{\rm res})_{\mu\mu}=a_*(q_\mu)^2$. The identity follows from orthogonality of normalized Hermite polynomials for jointly Gaussian variables. It does not require Gaussian input data. It also does not make residual features independent: same-cluster overlaps and variation in $q_\mu$ remain in $K_{\rm res}$.
+
+\begin{assumption}[Spectral surrogate and separation]\label{ass:fourbulk-ge}
+To obtain the scales below, assume that replacing finite random features by a Gaussian matrix with population kernel $K$ approximates the relevant bulk and extreme eigenvalues at their own scales. Assume separately that this approximation extends to repeated diffusion draws, that the data directions separate from the residual directions, and that empirical signal--null cross terms and heterogeneity of $a_1(q_\mu)$ can be neglected for the data-side approximation. These are additional hypotheses for the mixture, not consequences of the exact kernel identity or of weak spectral convergence alone.
+\end{assumption}
+Gaussian-equivalence and nonlinear spectral results motivate such replacements under their respective hypotheses~\citep{pennington2017nonlinear,benigni2021eigenvalue,goldt2022gaussian,hu2022universality,mei2022generalization}. They do not automatically establish finite-rank outlier transfer or joint repeated-noise equivalence here. In particular, bounded point norms do not imply the input-operator control used by \citet{louart2018random}; mixture and approximate-orthogonality results also impose conditions on overlaps~\citep{liao2018spectrum,fanwang2020spectra}.
+
+Let $\widehat M_0=n^{-1}\sum_\mu x^\mu x^{\mu\top}$, $M_t=e^{-2t}\widehat M_0+\Delta_tI$ and $\ell_{\min}$ be the smallest eigenvalue of its clean signal-subspace block. This empirical second moment includes center--noise cross terms. The main text's single signal atom is an isotropic-center surrogate: fixed random centers need not have equal signal eigenvalues, even in the population. Under \cref{ass:fourbulk-ge}, the candidate data-side scales are
+\begin{equation}\label{eq:compact-edges}
+ \begin{aligned}
+ &\lambda^{\mathcal S}_{\min}\approx\frac{a_1(q)^2}{d}(e^{-2t}\ell_{\min}+\Delta_t),\\
+ &\lambda_{\pm}^{\mathcal N}\approx\frac{a_1(q)^2}{d}
+ \left[e^{-2t}\signoise^2(1\pm\sqrt{(d-D)/n})^2+\Delta_t\right].
+ \end{aligned}
+\end{equation}
+The second formula uses the shifted Marchenko--Pastur approximation for the null sample covariance. Finite $p$ adds a Wishart factor $W^\top W/p$; it cannot be discarded when locating finite-ratio edges. The single-draw null covariance instead has diffusion inside its sampled variance. Fixed-$D$ signal directions are outliers, not a bulk; using realized geometry improves the signal calibration over replacing all signal eigenvalues by their mean. At every fixed $t>0$, $M_t\succeq\Delta_t I$: no inverse-eigenvalue clock of this linear data covariance diverges as $d/n\to1$.
+
+\subsection{Edge ratios and their measured calibration}
+\label{app:theory-buffer}
+
+\begin{proposition}[Spectral absorption proxies]\label{prop:taugen-buf}\label{prop:onset-buf}\label{cor:buffer-buf}
+For positive edges and a common relative parameter tolerance $\varepsilon\in(0,1)$, the exact gradient-flow proxies are
+\begin{equation}\label{eq:R-buf}
+\begin{aligned}
+ \taugen&=\frac{\log(1/\varepsilon)}{\lambda_D},&
+ \taumem^{\rm on}&=\frac{\log(1/\varepsilon)}{\lambda_{d+1}},&
+ R&=\frac{\taumem^{\rm on}}{\taugen}=\frac{\lambda_D}{\lambda_{d+1}}.\\[-2pt]
+ R&\approx\frac nd\frac{a_1(q)^2}{a_*(q)^2}
+       \frac{e^{-2t}\ell_{\min}+\Delta_t}{\kappa_{\rm top}},&
+ \kappa_{\rm top}&:=\frac{n\lambda_{d+1}}{a_*(q)^2}.&&
+\end{aligned}
+\end{equation}
+Only the first line is an exact dynamical identity. The second inserts the signal approximation of \eqref{eq:compact-edges} and a measured residual-edge coefficient $\kappa_{\rm top}$, so it is a decomposition rather than a parameter-free prediction of the sample edge.
+\end{proposition}
+\begin{proof}
+Each active mode has relative parameter residual $e^{-\lambda_iT}$. Taking the slowest signal edge and fastest sample-group edge gives the first line; substituting the edge scale and the definition of $\kappa_{\rm top}$ gives the second.
+\end{proof}
+
+\label{rem:nonsequitur-buf}
+Every mode begins relaxing at initialization. Consequently a count of intermediate modes cannot multiply an absorption time. Added dimensions affect $R$ through the $1/d$ normalization, $q$, realized signal geometry and the residual edge. Even growth of $a_1^2/a_*^2$ does not by itself establish increasing $R$. The ratio $\lambda_d/\lambda_{d+1}$ compares the slowest entire data-side direction to the sample edge and can behave differently. A sample-block median and its top edge likewise describe different timescales.
+
+\begin{table}[t]
+\centering\small
+\caption{Released RFNN calibration: $n=500$, $p=64d$, $t=0.01$, $\signoise=0.5$, seed 42, $K=50$. Signal minima are in code units ($p$ times theory units); their conditional predictions use realized signal geometry. $\kappa_{\rm top}$ is measured, not fitted by an independent edge model. At $d=5$, $p=320<n$, so the tail group is empty and the sample group ends at $p$.}
+\label{tab:fourbulk-numbers}
+\begin{tabular}{rcccccc}
+\toprule
+$d$ & $q$ & $a_1^2$ & $a_*^2$ & signal min: measured/predicted & $\kappa_{\rm top}$ & $R$\\
+\midrule
+5   &2.76&0.180&0.0785&20.3 / 20.2&19.0&21\\
+10  &1.52&0.281&0.0447&31.9 / 31.5&16.3&34\\
+20  &0.89&0.393&0.0235&42.0 / 44.2&11.1&63\\
+40  &0.58&0.494&0.0125&53.6 / 55.9&5.85&143\\
+100 &0.39&0.586&0.0064&67.5 / 67.8&2.41&340\\
+200 &0.33&0.625&0.0047&73.9 / 75.1&1.45&426\\
+\bottomrule
+\end{tabular}
+\end{table}
+\Cref{tab:fourbulk-numbers} separates the measured ratio from the approximated signal scale. Across the released sweep the signal e-fold grows about $11\times$ and the sample-edge e-fold about $221\times$. The latter combines a roughly $17\times$ reduction of $a_*^2$ with a $13\times$ reduction of $\kappa_{\rm top}$. Monotonicity of $a_*^2$ over this operating range is a quadrature observation, not a continuous-interval theorem. The residual top is heterogeneous at small $d$; attributing its entire motion to the Hermite coefficient would be incorrect. For the noise-dimension minimum, measured/predicted code eigenvalues at $d=10,20,40,100,200$ are $4.10/3.92$, $5.16/4.71$, $4.90/4.81$, $3.57/3.66$, $2.12/2.17$. Agreement of a trace does not validate individual spectral groups. The $K$-draw sample group and tail can be contiguous; at $\signoise=0.01$ the noise-dimension/sample gap nearly closes. The four-group interpretation is useful only where separation and alignment are supported.
+
+\begin{remark}[Fixed operating-point control]\label{rem:normfixed-buf}
+Set $\signoise^2(d)=(0.57d-14)/(d-D)$ for $D=5$, holding the expected clean input variance per coordinate at $0.57$. Then diffusion also preserves a common $q$ across widths. At $n=500$, $p=4096$, $t=0.01$, $K=40$ and three seeds, widths $d=40,60,80,120,160,240$ give $R=92,140,158,136,119,100$, versus $92,145,201,266,287,291$ in the baseline. The endpoint change is $1.09\times$ rather than $3.17\times$, although the noise-dimension count grows $6.7\times$. Signal edges fall $4.3$--$4.4\times$ in both sweeps, while sample edges fall $4.8\times$ at fixed $q$ and $13.6\times$ in the baseline. This intervention supports an operating-point contribution; it also changes the null covariance, and the fixed-$q$ curve is non-monotone.
+\end{remark}
+
+\begin{remark}[Isotropic control]\label{rem:isotropic-buf}
+With $\signoise=\sigsig=1$ at $n=500$, $p=4096$, $t=0.01$ and three seeds, $R=14,30,58,87,77,60$ for $d=5,10,20,40,80,160$. Thus the ratio peaks near $40$ and then falls. Null-coordinate modes still exist, but their variance is no longer separated from within-signal variance, and de-saturation is much weaker. This is a spectral simulation, not a trained-network memorization result.
+\end{remark}
+
+\subsection{An exact linear comparison}
+\label{app:theory-linear}
+For the population second moment $M=\E[x_tx_t^\top]\succ0$, consider $s_B(x)=Bx$ and the half-scaled score risk $\tfrac12\E\|Bx_t-s^\star(x_t)\|^2$. Integration by parts gives $\E[s^\star(x_t)x_t^\top]=-I$, so from $B(0)=0$,
+\begin{equation}\label{eq:compact-linear}
+ \begin{aligned}
+ &\dot B=-(BM+I),\qquad B(T)=-M^{-1}(I-e^{-MT}),\\
+ &\E\|B(T)x_t-s^\star(x_t)\|^2=R_{\rm irr}+\operatorname{tr}(M^{-1}e^{-2MT}),
+ \end{aligned}
+\end{equation}
+where $R_{\rm irr}=\E\|-M^{-1}x_t-s^\star(x_t)\|^2$. The identity follows by solving the linear differential equation and orthogonality of the best linear residual to $x_t$. In the population mixture, the null coordinates factor as a Gaussian with variance $\beta_t^2=e^{-2t}\signoise^2+\Delta_t$ and exact score $-x_{t,\perp}/\beta_t^2$. They contribute $(d-D)\beta_t^{-2}e^{-2\beta_t^2T}$ to the score error, each with the same rate. For an empirical training set, noise-averaged denoising training replaces $M$ by $\widehat M=e^{-2t}n^{-1}\sum_\mu x^\mu x^{\mu\top}+\Delta_tI$ in the dynamics. This illustrates parallel absorption and the positive diffusion floor; it does not derive a nonlinear sample-specific spectrum or near-duplicate generation.
+
+\subsection{Real-data spectral diagnostics and transfer limits}
+\label{app:theory-general}\label{app:theory-predictor}
+
+The real-data calculations are evaluations of a frozen $\tanh$ surrogate at $t=0.1$, not identities for the trained depth-five MLP. Two diagnostics use different residual scales. For the first, set $q_d=\operatorname{tr}M_t/d$ from the frozen latent spectrum and, for $0\le\rho\le1$, define the coherent Hermite residual
+\begin{equation}\label{eq:compact-gclock}
+ g(q,\rho)=\sum_{k\ge3\ {\rm odd}}c_k(q)^2\rho^k,
+ \qquad \widehat\tau_f(d)=\frac{Cn}{g(q_d,1-\Delta_t/q_d)}.
+\end{equation}
+The series is an exact homogeneous Gaussian kernel expression, increasing in $\rho$ with $g(q,1)=a_*^2$. Using it as a per-sample eigenvalue or a memorization clock requires additional localization, noise-covariance and sampler assumptions, which are not established here. Thus \eqref{eq:compact-gclock} is a one-constant diagnostic. On all but one width, fit $\log C$ as the median of $\log[\tau_f(d)g(q_d,1-\Delta_t/q_d)/n]$, then evaluate absolute log error on the held-out width, using the empirical hitting times of \cref{tab:hitting-times-real}. \Cref{tab:compact-clock-fit} reports the average held-out error; the fitting intervals include widths below the identity threshold.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Mean absolute log error for the $5\%$ hitting time. The one-constant clocks use leave-one-width-out evaluation; the released seven-parameter predictor is an in-sample comparison, not the same validation protocol.}
+\label{tab:compact-clock-fit}
+\begin{tabular}{lccc}
+\toprule
+Widths & coherent $g$-clock & $\tau\propto d$ & released predictor\\
+\midrule
+CelebA, $d\ge50$ (11 widths) &0.407&0.125&0.339\\
+CIFAR-10, $d\ge60$ (11 widths)&0.151&0.198&0.146\\
+\bottomrule
+\end{tabular}
+\end{table}
+The $g$-clock captures $1.78\times$ of the $3.9\times$ slowdown over CelebA $50\to200$, and its fitted $C$ differs by $2\times$ between datasets. A dimension-only clock performs better on the stated CelebA interval. These results delimit its explanatory value and do not establish cross-dataset prediction.
+
+The second diagnostic uses pure $a_*^2$ time rescaling: relative to width $d_0$, assume
+\begin{equation}\label{eq:compact-real-rescaling}
+ \frac{\widehat\tau_f(d)}{\tau_f(d_0)}=\frac{a_*(q_{d_0})^2}{a_*(q_d)^2},\qquad
+ \widehat F_d(T)=F_{d_0}\left(T\frac{a_*(q_d)^2}{a_*(q_{d_0})^2}\right).
+\end{equation}
+This holds the remaining dynamics and response curve fixed; it is a modeling choice, distinct from the coherent $g$-clock. The archived CelebA spectral summaries report clean traces $252.5,255.2,260.4$, effective dimensions $89.5,90.3,87.9$, and $q=1.473,1.342,1.247$ at $d=160,180,200$. At $d\ge180$, the median of the lowest $30\%$ of eigenvalues is within $2.4\times10^{-4}$ of $\Delta_t$, supporting a floor fraction of at least $15\%$. Here the released effective-dimension estimator uses the participation ratio above an estimated floor; it equals the clean-covariance participation ratio only where that floor equals $\Delta_t$. These summaries indicate small added-coordinate variance; flat trace and participation ratio do not establish an unchanged live spectrum. These archived spectral summaries have not been independently regenerated for this condensation.
+
+\begin{table}[htbp]
+\centering\small
+\caption{Pure $q$-rescaling diagnostic relative to $d=160$. Final fractions are at 5M steps. Observed $5\%$ ratios use mean hitting times in \cref{tab:hitting-times-real}; CIFAR-10 at $d=260$ has substantial seed variation.}
+\label{tab:flatdeff-real}
+\begin{tabular}{llcc}
+\toprule
+Dataset, widths & quantity & surrogate & observed\\
+\midrule
+CelebA, $160\to180$ & $5\%$ hitting-time ratio &1.11&$1.08/0.92=1.17$\\
+ & final fraction &0.595&0.509\\
+CelebA, $160\to200$ & $5\%$ hitting-time ratio &1.21&$1.16/0.92=1.26$\\
+ & final fraction &0.559&0.448\\
+CIFAR-10, $160\to260$ & $5\%$ hitting-time ratio &1.54&$2.52/1.04=2.42$\\
+ & final fraction &0.472&0.125\\
+\bottomrule
+\end{tabular}
+\end{table}
+The rescaling gives the observed direction but a smaller magnitude. On CelebA it accounts for about $0.55$--$0.82$ of the log-slowdown across the reported thresholds and $\log(0.559/0.608)/\log(0.448/0.608)=0.28$ of the final-fraction log-decline. On CIFAR-10 the $5\%$ values give $\log(1.54)/\log(2.52/1.04)=0.49$, and the final-fraction comparison gives $\log(0.472/0.600)/\log(0.125/0.600)=0.15$. These are descriptive ratios, not estimates of a causal share explained. The remaining differences lie outside this surrogate.
+
+All these calculations use an isotropic $\tanh$ layer with unit pre-activation gain. The deployed GELU MLP uses learned features, time embeddings and momentum across diffusion times. Even its initialization has a different operating point: with fan-in $d+64$, the expected first-layer variance is approximately $(e^{-2t}\|z\|^2+d\Delta_t+32)/(3(d+64))$, nearly flat across the reported widths. A change in gain alters both the variance and the correlation between noisy views; equal $q$ alone is not sufficient to preserve the coherent kernel. Neither an individual-training-point eigenvector assignment nor a map from spectral absorption to decoded nearest-neighbor events is proved. The trained-network measurements in \cref{sec:real} therefore remain necessary: the surrogate supports one mechanism in frozen features, while the empirical delay is the main evidence in learned representations.
