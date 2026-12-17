@@ -241,13 +241,19 @@ DiT-lite already memorizes in this small-data setting. The ladder motivates test
 
 ## 9. Pending work and proposed discriminating experiments
 
-### Recorded as queued, without completed results in this snapshot
+### Current one-seed causal screen
+
+The next screen uses **seed 42 only**, per the current instruction. [FFN_CAUSAL_SCREEN.md](FFN_CAUSAL_SCREEN.md) specifies the ten-run first wave: a GELU-matched one-projection control, a narrow two-projection block, a wide block with its output projection frozen, and the two parameter-matched controls, each at d = 8 and 160. The historical R3/R4 seed-42 runs are reused. The pending multi-seed control queue and its chained third seed were replaced without interrupting training on December 17 at 09:40 PST. The screen tests candidate causes and permits interactions rather than forcing a three-way winner.
+
+Population-score quality is a required readout. A successful intervention will next be tested inside the intact DiT, with further ablations performed while holding any successful change fixed. The present queue does not establish permanent nonmemorization or an intact-DiT result.
+
+### Earlier parameter-control plan, superseded by the one-seed screen
 
 The [ladder protocol](LADDER_PREREG.md) records parameter-matched controls at R3 -> R4:
 
 - **A, SHRINK:** R3 at width 108, approximately R4@256's parameter count. At d = 160 its d/h is about 1.5, making underfitting a known risk.
 - **B, WIDEN:** R4 at width 636, approximately R3@256's parameter count.
-- Both latent dimensions and two seeds per control, plus a third screening seed for R3@256 and R4@256.
+- The original plan used two seeds per control and a third screening seed for R3@256 and R4@256; the current screen uses one seed and omits that confirmation stage.
 
 Preserve COMPONENT / CAPACITY / EITHER / JOINT and the UNDERFIT rule when results arrive. These comparisons constrain parameter-count versus block-form accounts; they do not independently establish a universal d/parameters law or remove the missing-projection confound.
 
@@ -284,6 +290,8 @@ Earlier real-data spectral clocks were calibrated diagnostics and did not consis
 | Generalization diagnostics | [PD1 generalization](pd1_runs/analysis/pd1_generalization.md) |
 | MLP extension and partial DiT sweep | [PD2 protocol](PD2_PREREG.md), [MLP CSVs](pd2_runs/analysis/ml6/), [DiT CSVs](pd2_runs/analysis/ml7/) |
 | Ladder design, thresholds, pending controls | [LADDER_PREREG.md](LADDER_PREREG.md) |
+| Current one-seed causal screen | [FFN_CAUSAL_SCREEN.md](FFN_CAUSAL_SCREEN.md) |
+| Current screen readout snapshot | [PD4_RESULTS.md](pd4_runs/PD4_RESULTS.md) |
 | Ladder evidence | [readout](pd3_runs/analysis/pd3_readouts.md), [cells](pd3_runs/analysis/pd3_readouts_cells.csv), [checkpoints](pd3_runs/analysis/pd3_all.csv) |
 | Architectures | [ladder code](scripts/synthetic_ladder.py), [DiT/variants](scripts/synthetic_variants.py) |
 | Alpha, score error, copying definitions | [analyzer](scripts/synthetic_variant_analyze.py) |

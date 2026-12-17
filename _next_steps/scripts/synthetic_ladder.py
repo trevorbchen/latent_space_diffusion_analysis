@@ -25,6 +25,10 @@ RUNGS["R5"] = dict(RUNGS["R4"], concat=True, tadd=False)
 RUNGS["R6"] = dict(RUNGS["R5"], res=False)
 RUNGS["R7"] = dict(RUNGS["R6"], ln=False)
 RUNGS["R8"] = dict(RUNGS["R7"], readin=False)
+# One-seed causal screen. Historical rungs retain their original definitions.
+RUNGS["F0"] = dict(RUNGS["R4"], gelu_approx="tanh")
+RUNGS["F1"] = dict(RUNGS["R3"], ratio=1, two_linear=True)
+RUNGS["F2"] = dict(RUNGS["R3"], freeze_output_projection=True)
 def make_ladder_class(E, torch, rung, depth=4, heads=4):
     import torch.nn as nn, math
     F = RUNGS[rung]; T, ATTN, ADALN, ZERO, TADD, CONCAT, RATIO, RES, LN, READIN = (F[k] for k in ("tokens", "attn", "adaln", "zero", "tadd", "concat", "ratio", "res", "ln", "readin"))
@@ -38,7 +42,18 @@ def make_ladder_class(E, torch, rung, depth=4, heads=4):
             self.x_embed = nn.Linear(self.C + (2 * n_freq if CONCAT else 0), H)
             if not CONCAT: self.t_embed = nn.Sequential(nn.Linear(2 * n_freq, H), nn.SiLU(), nn.Linear(H, H)); self.pos = nn.Parameter(torch.randn(1, T, H) * 0.02)
             mk_ln = lambda: nn.LayerNorm(H, elementwise_affine=False, eps=1e-6) if LN else nn.Identity()
-            mk_mlp = lambda: nn.Sequential(nn.Linear(H, 4 * H), nn.GELU(approximate='tanh'), nn.Linear(4 * H, H)) if RATIO == 4 else nn.Sequential(nn.Linear(H, H), nn.GELU())
+            def mk_mlp():
+                two_linear = F.get("two_linear", RATIO == 4)
+                approximation = F.get("gelu_approx", "tanh" if two_linear else "none")
+                if not two_linear:
+                    return nn.Sequential(nn.Linear(H, H), nn.GELU(approximate=approximation))
+                inner = RATIO * H
+                block = nn.Sequential(nn.Linear(H, inner), nn.GELU(approximate=approximation), nn.Linear(inner, H))
+                if F.get("freeze_output_projection", False):
+                    # Preserve R3's initial function and expanded features while
+                    # testing whether the output projection must be learned.
+                    block[-1].requires_grad_(False)
+                return block
             self.blocks = nn.ModuleList(); self.ada = nn.ModuleList()
             for _ in range(depth):
                 b = dict(ln2=mk_ln(), mlp=mk_mlp())
