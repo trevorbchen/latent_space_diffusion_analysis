@@ -1,6 +1,6 @@
 # Latent dimension, denoiser capacity, and memorization: project context
 
-**Snapshot: December 17, 2026.** This is a standalone handoff for collaborators reading the ladder-findings branch. It covers the original project, December experiments, the objections discussed in chat, and the remaining tests. Results come from the linked repository files. Mechanistic interpretations and ICML assessments are distinguished from measured findings.
+**Snapshot: December 17, 2026.** This is a standalone handoff for collaborators reading the ladder-findings branch. It covers the original project, December experiments, interpretation limits, and remaining tests. Results come from the linked repository files. Mechanistic interpretations and ICML assessments are distinguished from measured findings.
 
 ## Current conclusion
 
@@ -219,23 +219,23 @@ R4 removes the second linear projection and changes the GELU approximation setti
 
 Sources: [full readout](pd3_runs/analysis/pd3_readouts.md), [cells](pd3_runs/analysis/pd3_readouts_cells.csv), [checkpoint data](pd3_runs/analysis/pd3_all.csv), [preregistration](LADDER_PREREG.md), [code](scripts/synthetic_ladder.py).
 
-## 8. Collaborator objections and the current response
+## 8. Open mechanistic questions
 
-### Why would width matter, and why doesn't it matter for the MLP?
+### How does width affect the MLP and DiT families?
 
 Width demonstrably matters within the MLP family. A plausible account is that population-score learning and fitting individual training examples have different representation/optimization demands, and the extra denoising task changes their competition. The exact-null-score bypass supports a role for that task.
 
 However, merely saying "capacity" leaves the architecture difference unexplained. Equal widest layers do not produce equal outcomes, and precise d/h extrapolation fails. A useful mechanism should predict changes across block shape, width, and training duration in both families.
 
-### This isn't a clear causal explanation
+### What does the block intervention establish causally?
 
-Agreed at the mechanism level. Replacing the whole block has a large effect under the tested recipe. Attribution to expansion width alone is confounded by the removed projection, parameter count, parameterization/optimization effects, and earlier removals. A cumulative ladder measures conditional effects along one path; it does not rule out interactions or prove all earlier components irrelevant.
+A mechanistic explanation remains open. Replacing the whole block has a large effect under the tested recipe. Attribution to expansion width alone is confounded by the removed projection, parameter count, parameterization/optimization effects, and earlier removals. A cumulative ladder measures conditional effects along one path; it does not rule out interactions or prove all earlier components irrelevant.
 
-### This isn't a discrete falloff
+### Is there evidence for a discrete transition?
 
 No discontinuity has been demonstrated. The decisive comparison samples expansion ratio 4 against a structurally different ratio-1 block. Ratios 2 and 3 in an otherwise fixed intact DiT have not been measured. A smooth response could produce the endpoint contrast. PRESENT/ABSENT are imposed thresholds on continuous quantities. A mechanism need not be discontinuous; it should predict the measured response.
 
-### Can this give a DiT with controlled memorization?
+### Does the result support practical memorization control in an intact DiT?
 
 DiT-lite already memorizes in this small-data setting. The ladder motivates testing whether a targeted block change delays copying while retaining useful generation. That practical conclusion is open for the intact architecture, real-image quality under matched conditions, longer training, and larger datasets. Large latent dimension alone is not a validated privacy guarantee.
 
@@ -253,7 +253,7 @@ Preserve COMPONENT / CAPACITY / EITHER / JOINT and the UNDERFIT rule when result
 
 The remaining narrow-DiT PD2 cells, especially h = 64 with FFN interior 256, are also open in this snapshot. Predictions are not observations.
 
-### Proposed in discussion; not run or newly authorized by this handoff
+### Proposed follow-up experiments (not yet run)
 
 1. **Intact-DiT expansion sweep:** retain attention, tokens, conditioning, residuals, initialization scheme, and training recipe. Compare h -> r*h -> h at r = 1,2,3,4, keeping both linear projections and the same activation. Measure whether the response is gradual or sharp.
 2. **Separate projection from width:** at expansion 1, compare h -> h -> h against the current one-projection R4. Use parameter controls to test the role of learned output recombination.
@@ -267,7 +267,7 @@ The most interesting observation is the large copying reduction accompanied by i
 
 Current claims should stay scoped to the measured constructions, metrics, and budgets. The December results do not yet deliver a clean mechanism, a discrete transition, or a demonstrated quality-preserving nonmemorizing DiT. A plausible paper would center how latent dimension interacts with denoiser architecture and the denoising task, with the RFNN operating-point account presented as a separate limited model.
 
-**Informal assessment from the discussion:** currently borderline for ICML, leaning weak reject on the present mechanistic framing. A plausible weak-accept case could emerge from discriminating controls and intact-DiT validation. This is a subjective research assessment, not an acceptance probability or an actual reviewer score. The main uncertainty is novelty and explanatory value, rather than whether the measured block replacement has a large effect.
+**Working ICML readiness assessment:** currently borderline, leaning weak reject on the present mechanistic framing. A plausible weak-accept case could emerge from discriminating controls and intact-DiT validation. This is a subjective research assessment, not an acceptance probability or an actual reviewer score. The main uncertainty is novelty and explanatory value, rather than whether the measured block replacement has a large effect.
 
 Relevant positioning includes [Bonnaire et al., training-time memorization](https://arxiv.org/abs/2505.17638), [Ye et al., population/empirical-score capacity separations](https://arxiv.org/abs/2511.03202), and [Urfin et al., spectral bias and trained-network interventions](https://arxiv.org/abs/2609.35377). Distinguish any new mechanism or validated intervention from these accounts.
 
