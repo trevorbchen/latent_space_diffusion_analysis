@@ -1,0 +1,6 @@
+Device: cuda
+d_intrinsic=5, d_latent=8, n=500, k=10
+Data shape: torch.Size([500, 8])
+Data SVD (top 10): [45.63 41.71 34.6  32.65 29.72  0.    0.    0.  ]
+Model params: 19,731,969
+  step      1 |    146s | train=0.9805 | test=1.0007 | score_err=2.4988 | mem=0.000 | nn=0.996

@@ -1,0 +1,171 @@
+{"step": 1, "elapsed_s": 0.1, "subset_score_loss": 1.0013501644134521, "gen_nonfinite_frac": 0.0, "memorization_fraction_pixel": 0.0, "mean_nn_ratio_pixel": 0.976494312286377, "memorization_fraction_latent": 0.0, "mean_nn_ratio_latent": 0.9991017580032349, "n_gen_used": 10000, "eval_s": 36.6, "train_loss": 200.89486694335938, "train_it_s": 7.4}
+{"step": 10000, "elapsed_s": 259.7, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.8}
+{"step": 20000, "elapsed_s": 482.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 30000, "elapsed_s": 704.9, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 40000, "elapsed_s": 927.6, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 50000, "elapsed_s": 1150.2, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.6, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 60000, "elapsed_s": 1408.5, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 70000, "elapsed_s": 1631.1, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 80000, "elapsed_s": 1853.7, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 90000, "elapsed_s": 2076.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 100000, "elapsed_s": 2299.0, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.6, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 110000, "elapsed_s": 2557.2, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 120000, "elapsed_s": 2779.8, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 130000, "elapsed_s": 3002.4, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 140000, "elapsed_s": 3225.0, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 150000, "elapsed_s": 3447.7, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.6, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 160000, "elapsed_s": 3705.9, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 170000, "elapsed_s": 3928.5, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 180000, "elapsed_s": 4151.2, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 190000, "elapsed_s": 4373.8, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 200000, "elapsed_s": 4596.5, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.9, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 210000, "elapsed_s": 4855.0, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 220000, "elapsed_s": 5077.6, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 230000, "elapsed_s": 5300.2, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 240000, "elapsed_s": 5522.9, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 250000, "elapsed_s": 5745.5, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.7, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 260000, "elapsed_s": 6003.8, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 270000, "elapsed_s": 6226.5, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 280000, "elapsed_s": 6449.1, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 290000, "elapsed_s": 6671.7, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 300000, "elapsed_s": 6894.3, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 36.1, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 310000, "elapsed_s": 7153.0, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 320000, "elapsed_s": 7375.6, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 330000, "elapsed_s": 7598.2, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 340000, "elapsed_s": 7820.9, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 350000, "elapsed_s": 8043.4, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 36.2, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 360000, "elapsed_s": 8302.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 370000, "elapsed_s": 8524.9, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 380000, "elapsed_s": 8747.5, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 390000, "elapsed_s": 8970.1, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 400000, "elapsed_s": 9192.7, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 36.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 410000, "elapsed_s": 9451.4, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 420000, "elapsed_s": 9674.0, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 430000, "elapsed_s": 9896.6, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 440000, "elapsed_s": 10119.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 450000, "elapsed_s": 10341.9, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.9, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 460000, "elapsed_s": 10600.4, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 470000, "elapsed_s": 10823.0, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 480000, "elapsed_s": 11045.6, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 490000, "elapsed_s": 11268.2, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 500000, "elapsed_s": 11490.9, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.8, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 510000, "elapsed_s": 11749.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 520000, "elapsed_s": 11971.9, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 530000, "elapsed_s": 12194.5, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 540000, "elapsed_s": 12417.1, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 550000, "elapsed_s": 12639.7, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.5, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 560000, "elapsed_s": 12897.9, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 570000, "elapsed_s": 13120.5, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 580000, "elapsed_s": 13343.2, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 590000, "elapsed_s": 13565.8, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 600000, "elapsed_s": 13788.4, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.5, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 610000, "elapsed_s": 14046.4, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 620000, "elapsed_s": 14268.9, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 630000, "elapsed_s": 14491.5, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 640000, "elapsed_s": 14714.1, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 650000, "elapsed_s": 14936.7, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.5, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 660000, "elapsed_s": 15194.8, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 670000, "elapsed_s": 15417.4, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 680000, "elapsed_s": 15640.0, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 690000, "elapsed_s": 15862.7, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 700000, "elapsed_s": 16085.3, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.7, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 710000, "elapsed_s": 16343.5, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 720000, "elapsed_s": 16566.1, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 730000, "elapsed_s": 16788.7, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 740000, "elapsed_s": 17011.2, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 750000, "elapsed_s": 17233.8, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.7, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 760000, "elapsed_s": 17492.0, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 770000, "elapsed_s": 17714.6, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 780000, "elapsed_s": 17937.1, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 790000, "elapsed_s": 18159.7, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 800000, "elapsed_s": 18382.3, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.6, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 810000, "elapsed_s": 18640.4, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 820000, "elapsed_s": 18863.0, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 830000, "elapsed_s": 19085.6, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 840000, "elapsed_s": 19308.1, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 850000, "elapsed_s": 19530.7, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.5, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 860000, "elapsed_s": 19789.2, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 870000, "elapsed_s": 20012.1, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 880000, "elapsed_s": 20235.0, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 890000, "elapsed_s": 20458.0, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 900000, "elapsed_s": 20680.9, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.6, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 910000, "elapsed_s": 20939.1, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 920000, "elapsed_s": 21161.6, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 930000, "elapsed_s": 21384.2, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 940000, "elapsed_s": 21606.7, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 950000, "elapsed_s": 21829.3, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.6, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 960000, "elapsed_s": 22087.5, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 970000, "elapsed_s": 22310.0, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 980000, "elapsed_s": 22532.6, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 990000, "elapsed_s": 22755.2, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1000000, "elapsed_s": 22977.7, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.6, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1010000, "elapsed_s": 23237.8, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.5}
+{"step": 1020000, "elapsed_s": 23460.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1030000, "elapsed_s": 23682.8, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1040000, "elapsed_s": 23905.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1050000, "elapsed_s": 24127.8, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.7, "train_loss": NaN, "train_it_s": 45.0}
+{"step": 1060000, "elapsed_s": 24386.1, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1070000, "elapsed_s": 24608.7, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1080000, "elapsed_s": 24831.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1090000, "elapsed_s": 25053.9, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1100000, "elapsed_s": 25276.5, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.6, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1110000, "elapsed_s": 25534.7, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1120000, "elapsed_s": 25757.2, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1130000, "elapsed_s": 25979.8, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1140000, "elapsed_s": 26202.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1150000, "elapsed_s": 26424.9, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.6, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1160000, "elapsed_s": 26683.5, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1170000, "elapsed_s": 26906.4, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1180000, "elapsed_s": 27129.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1190000, "elapsed_s": 27352.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1200000, "elapsed_s": 27575.2, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.6, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1210000, "elapsed_s": 27833.4, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1220000, "elapsed_s": 28055.9, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1230000, "elapsed_s": 28278.5, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1240000, "elapsed_s": 28501.0, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1250000, "elapsed_s": 28723.6, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.6, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1260000, "elapsed_s": 28981.7, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1270000, "elapsed_s": 29204.2, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1280000, "elapsed_s": 29426.7, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1290000, "elapsed_s": 29649.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1300000, "elapsed_s": 29871.8, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.6, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1310000, "elapsed_s": 30129.9, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1320000, "elapsed_s": 30352.5, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1330000, "elapsed_s": 30575.0, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1340000, "elapsed_s": 30797.6, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1350000, "elapsed_s": 31020.1, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.6, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1360000, "elapsed_s": 31278.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1370000, "elapsed_s": 31500.9, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1380000, "elapsed_s": 31723.5, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1390000, "elapsed_s": 31946.1, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1400000, "elapsed_s": 32168.6, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.6, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1410000, "elapsed_s": 32426.7, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1420000, "elapsed_s": 32649.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1430000, "elapsed_s": 32871.8, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1440000, "elapsed_s": 33094.4, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1450000, "elapsed_s": 33316.9, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.6, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1460000, "elapsed_s": 33575.1, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1470000, "elapsed_s": 33797.6, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1480000, "elapsed_s": 34020.2, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1490000, "elapsed_s": 34242.8, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1500000, "elapsed_s": 34465.4, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.7, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1510000, "elapsed_s": 34723.6, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1520000, "elapsed_s": 34946.2, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1530000, "elapsed_s": 35168.8, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1540000, "elapsed_s": 35391.4, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1550000, "elapsed_s": 35614.0, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.7, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1560000, "elapsed_s": 35872.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1570000, "elapsed_s": 36095.0, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1580000, "elapsed_s": 36317.7, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1590000, "elapsed_s": 36540.4, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1600000, "elapsed_s": 36763.0, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 36.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1610000, "elapsed_s": 37021.6, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1620000, "elapsed_s": 37244.3, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1630000, "elapsed_s": 37466.9, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1640000, "elapsed_s": 37689.5, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1650000, "elapsed_s": 37912.1, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.8, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1660000, "elapsed_s": 38170.6, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1670000, "elapsed_s": 38393.1, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1680000, "elapsed_s": 38615.7, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1690000, "elapsed_s": 38838.4, "subset_score_loss": NaN, "eval_s": 0.0, "train_loss": NaN, "train_it_s": 44.9}
+{"step": 1700000, "elapsed_s": 39061.0, "subset_score_loss": NaN, "gen_nonfinite_frac": 1.0, "eval_s": 35.7, "train_loss": NaN, "train_it_s": 44.9}

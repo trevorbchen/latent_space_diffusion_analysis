@@ -1,0 +1,32 @@
+{
+ "node": "ml6",
+ "n_jobs": 48,
+ "grid": {
+  "rungs": [
+   "L8",
+   "L7",
+   "L6",
+   "L5",
+   "L4",
+   "L3",
+   "L2",
+   "L1"
+  ],
+  "hidden": 256,
+  "d_latent": [
+   160,
+   8
+  ],
+  "seeds": [
+   42,
+   43,
+   44
+  ],
+  "mode": "zeropad",
+  "steps": 1000000,
+  "eval_interval": 50000,
+  "precision": "fp32",
+  "L8": "dit tokens 1 depth 4 heads 4 adaln"
+ },
+ "budget": 8.0
+}

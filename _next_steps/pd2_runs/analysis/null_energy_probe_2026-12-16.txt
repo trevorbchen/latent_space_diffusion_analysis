@@ -1,0 +1,9 @@
+null_energy_probe.py, final generated samples (gen_step01000000.npy, 5000 samples), 2026-12-16 00:50 UTC. Rotated frame; D = 5 signal coordinates; train null RMS is exactly 0.
+run                                   | gen RMS/coord signal, null | full space: median nn1, nn1/nn2, memorized<1/3 | signal subspace: median nn1, nn1/nn2, memorized<1/3
+DiT h512 d160 s42                     | 1.655, 0.164               | 2.090, 0.917, 0.000                            | 0.419, 0.409, 0.375
+DiT h512 d160 s43                     | 1.687, 0.164               | 2.098, 0.907, 0.000                            | 0.419, 0.388, 0.412
+MLP h512 d160 s42 (PD1)               | 1.667, 0.207               | 2.846, 0.974, 0.000                            | 1.150, 0.872, 0.004
+MLP h2048 d160 s42 (PD1)              | 1.633, 0.166               | 2.281, 0.967, 0.000                            | 0.958, 0.845, 0.010
+MLP h4096 d160 s42 (PD2)              | 1.629, 0.167               | 2.224, 0.961, 0.000                            | 0.788, 0.776, 0.047
+MLP h2048 d8 s42 (PD1)                | 1.647, 0.165               | 0.519, 0.487, 0.241                            | 0.426, 0.414, 0.371
+Floor: generate_samples integrates the reverse SDE from t_max 3.0 to t_min 0.01 in 500 Euler steps; the marginal noise at t_min has RMS sqrt(1 - e^{-0.02}) = 0.141 per coordinate, plus Euler discretization, matching the 0.165 seen in every run's null coordinates. With 155 null coordinates that is a null-part distance of about 2.05 to every training point, which swamps the signal-subspace nearest-neighbour distance (0.42 for a fully memorizing model).

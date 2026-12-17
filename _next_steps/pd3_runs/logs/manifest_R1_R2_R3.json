@@ -1,0 +1,22 @@
+{
+ "rungs": [
+  "R1",
+  "R2",
+  "R3"
+ ],
+ "hidden": 256,
+ "d_latent": [
+  160,
+  8
+ ],
+ "seeds": [
+  42,
+  43
+ ],
+ "mode": "zeropad",
+ "steps": 1000000,
+ "eval_interval": 50000,
+ "precision": "fp32",
+ "budget": 8.0,
+ "launched": "2026-12-16 01:16:55"
+}

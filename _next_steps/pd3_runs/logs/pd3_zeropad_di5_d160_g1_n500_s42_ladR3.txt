@@ -1,0 +1,27 @@
+Device: cuda
+d_intrinsic=5, d_latent=160, n=500, k=10
+Data shape: torch.Size([500, 160])
+Data SVD (top 10): [45.63 41.71 34.6  32.65 29.72  0.    0.    0.    0.    0.  ]
+Model params: 2,267,296
+  step      1 |      6s | train=1.0452 | test=1.0562 | score_err=5.6777 | mem=0.000 | nn=1.000
+  step  50000 |    474s | train=0.0281 | test=0.0292 | score_err=0.0105 | mem=0.000 | nn=0.968
+  step 100000 |    947s | train=0.0272 | test=0.0287 | score_err=0.0077 | mem=0.000 | nn=0.963
+  step 150000 |   1418s | train=0.0262 | test=0.0289 | score_err=0.0087 | mem=0.000 | nn=0.959
+  step 200000 |   1882s | train=0.0269 | test=0.0297 | score_err=0.0130 | mem=0.000 | nn=0.959
+  step 250000 |   2353s | train=0.0251 | test=0.0308 | score_err=0.0184 | mem=0.000 | nn=0.958
+  step 300000 |   2823s | train=0.0230 | test=0.0316 | score_err=0.0233 | mem=0.000 | nn=0.956
+  step 350000 |   3296s | train=0.0238 | test=0.0326 | score_err=0.0285 | mem=0.000 | nn=0.953
+  step 400000 |   3761s | train=0.0226 | test=0.0333 | score_err=0.0328 | mem=0.000 | nn=0.954
+  step 450000 |   4231s | train=0.0212 | test=0.0348 | score_err=0.0411 | mem=0.000 | nn=0.946
+  step 500000 |   4700s | train=0.0214 | test=0.0359 | score_err=0.0469 | mem=0.000 | nn=0.946
+  step 550000 |   5169s | train=0.0203 | test=0.0371 | score_err=0.0531 | mem=0.000 | nn=0.940
+  step 600000 |   5672s | train=0.0199 | test=0.0385 | score_err=0.0594 | mem=0.000 | nn=0.932
+  step 650000 |   6277s | train=0.0199 | test=0.0391 | score_err=0.0619 | mem=0.000 | nn=0.929
+  step 700000 |   6878s | train=0.0180 | test=0.0394 | score_err=0.0638 | mem=0.000 | nn=0.928
+  step 750000 |   7421s | train=0.0193 | test=0.0398 | score_err=0.0670 | mem=0.000 | nn=0.923
+  step 800000 |   7890s | train=0.0193 | test=0.0399 | score_err=0.0672 | mem=0.000 | nn=0.925
+  step 850000 |   8373s | train=0.0187 | test=0.0404 | score_err=0.0704 | mem=0.000 | nn=0.923
+  step 900000 |   8956s | train=0.0176 | test=0.0408 | score_err=0.0741 | mem=0.000 | nn=0.916
+  step 950000 |   9449s | train=0.0191 | test=0.0403 | score_err=0.0715 | mem=0.000 | nn=0.921
+  step 1000000 |  10054s | train=0.0172 | test=0.0408 | score_err=0.0731 | mem=0.000 | nn=0.921
+Done!

@@ -1,0 +1,16 @@
+Device: cuda
+d_intrinsic=5, d_latent=16, n=500, k=10
+Data shape: torch.Size([500, 16])
+Data SVD (top 10): [42.6  40.41 36.77 33.84 30.28  0.    0.    0.    0.    0.  ]
+Model params: 19,732,994
+  step      1 |    143s | train=1.0185 | test=0.9891 | score_err=3.9579 | mem=0.000 | nn=0.998
+  step  50000 |   3728s | train=0.2135 | test=0.3977 | score_err=0.6590 | mem=0.011 | nn=0.800
+  step 100000 |   7469s | train=0.1771 | test=0.4149 | score_err=0.7612 | mem=0.026 | nn=0.732
+  step 150000 |  11144s | train=0.1750 | test=0.4424 | score_err=0.9059 | mem=0.035 | nn=0.697
+  step 200000 |  14749s | train=0.1770 | test=0.4301 | score_err=0.8403 | mem=0.049 | nn=0.668
+  step 250000 |  18578s | train=0.1647 | test=0.4461 | score_err=0.9284 | mem=0.059 | nn=0.648
+  step 300000 |  22814s | train=0.1708 | test=0.4433 | score_err=0.9080 | mem=0.048 | nn=0.642
+  step 350000 |  27130s | train=0.1551 | test=0.4515 | score_err=0.9566 | mem=0.064 | nn=0.632
+  step 400000 |  31470s | train=0.1756 | test=0.4528 | score_err=0.9520 | mem=0.044 | nn=0.634
+  step 450000 |  35321s | train=0.1599 | test=0.4623 | score_err=1.0025 | mem=0.067 | nn=0.612
+  step 500000 |  39156s | train=0.1710 | test=0.4534 | score_err=0.9664 | mem=0.061 | nn=0.609
